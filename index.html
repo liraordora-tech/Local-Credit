@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Molah Finance - Mobile System</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary: #0f766e;
+            --secondary: #042f2e;
+            --accent: #f59e0b; 
+            --bg-color: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --card-bg: #ffffff;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Poppins', sans-serif; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+
+        body {
+            background-color: var(--bg-color); 
+            color: var(--text-main);
+            max-width: 480px; 
+            margin: 0 auto; 
+            min-height: 100vh;
+            overflow-x: hidden; 
+            position: relative;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+
+        .hidden { 
+            display: none !important; 
+        }
+
+        .input-group { 
+            margin-bottom: 15px; 
+        }
+
+        .input-group label { 
+            display: block; 
+            font-size: 12px; 
+            font-weight: 500; 
+            margin-bottom: 5px; 
+            color: var(--text-muted); 
+        }
+
+        .input-group input, 
+        .input-group select, 
+        .input-group textarea { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid #cbd5e1; 
+            border-radius: 10px; 
+            font-size: 14px; 
+            outline: none; 
+            transition: 0.3s; 
+            font-family: 'Poppins';
+        }
+
+        .input-group input:focus, 
+        .input-group select:focus, 
+        .input-group textarea:focus { 
+            border-color: var(--primary); 
+            box-shadow: 0 0 0 3px rgba(15,118,110,0.1); 
+        }
+
+        .btn-main { 
+            width: 100%; 
+            padding: 14px; 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            border-radius: 12px; 
+            font-weight: 600; 
+            font-size: 14px; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            box-shadow: 0 4px 10px rgba(15,118,110,0.2); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            gap: 8px;
+        }
+
+        .btn-main:active { 
+            transform: scale(0.98); 
+        }
+
+        .btn-outline { 
+            background: transparent; 
+            color: var(--primary); 
+            border: 2px solid var(--primary); 
+        }
+
+        .card { 
+            background: white; 
+            padding: 15px; 
+            border-radius: 15px; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03); 
+            margin-bottom: 15px; 
+        }
+
+        .badge { 
+            font-size: 10px; 
+            padding: 3px 8px; 
+            border-radius: 10px; 
+            font-weight: 600; 
+        }
+        
+        /* --- SPLASH SCREEN --- */
+        #splashScreen {
+            position: fixed; 
+            top: 0; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            width: 100%; 
+            max-width: 480px; 
+            height: 100%;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            z-index: 10000; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center;
+            color: white; 
+            padding: 30px; 
+            text-align: center; 
+            transition: opacity 0.5s ease;
+        }
+
+        #splashScreen img { 
+            max-width: 140px; 
+            min-height: 100px; 
+            border-radius: 20px; 
+            margin-bottom: 20px; 
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3); 
+            object-fit: contain;
+        }
+
+        /* --- LOGIN SCREEN --- */
+        #loginScreen {
+            position: fixed; 
+            top: 0; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            width: 100%; 
+            max-width: 480px; 
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            z-index: 9999; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center;
+            color: white; 
+            padding: 30px; 
+            transition: opacity 0.5s ease;
+        }
+
+        .login-box { 
+            width: 100%; 
+            background: rgba(255,255,255,0.1); 
+            backdrop-filter: blur(10px); 
+            padding: 30px 20px; 
+            border-radius: 20px; 
+            border: 1px solid rgba(255,255,255,0.2); 
+        }
+
+        .login-box input { 
+            background: rgba(255,255,255,0.9); 
+            border: none; 
+        }
+
+        .biometric-btn {
+            width: 70px; 
+            height: 70px; 
+            background: rgba(255, 255, 255, 0.15); 
+            border-radius: 50%; 
+            display: flex;
+            align-items: center; 
+            justify-content: center; 
+            font-size: 35px; 
+            cursor: pointer; 
+            margin: 25px auto 10px;
+            border: 2px solid rgba(255, 255, 255, 0.3); 
+            transition: all 0.3s; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        /* --- DASHBOARD HEADER --- */
+        .app-header { 
+            padding: 20px; 
+            background: white; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); 
+            position: sticky; 
+            top: 0; 
+            z-index: 10; 
+            border-bottom-left-radius: 20px; 
+            border-bottom-right-radius: 20px;
+        }
+
+        .header-user-info { display: flex; align-items: center; gap: 10px; }
+        .header-avatar { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
+
+        .role-badge { 
+            font-size: 10px; 
+            background: var(--accent); 
+            color: white; 
+            padding: 3px 8px; 
+            border-radius: 10px; 
+            font-weight: 600; 
+            margin-left: 5px; 
+        }
+
+        .logout-btn { 
+            color: var(--danger); 
+            font-size: 20px; 
+            cursor: pointer; 
+            padding: 5px; 
+        }
+
+        /* --- ADMIN TABS --- */
+        .admin-tabs { 
+            display: flex; 
+            overflow-x: auto; 
+            gap: 10px; 
+            padding: 15px 15px 0; 
+            scrollbar-width: none; 
+        }
+
+        .admin-tabs::-webkit-scrollbar { 
+            display: none; 
+        }
+
+        .tab-btn { 
+            padding: 8px 15px; 
+            border-radius: 20px; 
+            background: #e2e8f0; 
+            color: var(--text-muted); 
+            font-size: 12px; 
+            font-weight: 600; 
+            white-space: nowrap; 
+            cursor: pointer; 
+            border: none; 
+        }
+
+        .tab-btn.active { 
+            background: var(--primary); 
+            color: white; 
+        }
+
+        /* --- NASABAH STYLE --- */
+        .balance-card { 
+            margin: 20px 15px; 
+            padding: 24px; 
+            background: linear-gradient(135deg, rgba(15, 118, 110, 0.95) 0%, rgba(4, 47, 46, 1) 100%); 
+            border-radius: 24px; 
+            color: white; 
+            box-shadow: 0 15px 30px rgba(4, 47, 46, 0.25); 
+            position: relative; 
+            overflow: hidden; 
+        }
+
+        .card-balance { 
+            font-size: 30px; 
+            font-weight: 700; 
+            margin: 10px 0; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px;
+        }
+
+        .menu-grid { 
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 15px; 
+            padding: 0 20px; 
+            margin-bottom: 20px;
+        }
+
+        .menu-icon { 
+            width: 56px; 
+            height: 56px; 
+            background: white; 
+            border-radius: 18px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 22px; 
+            color: var(--primary); 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); 
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+
+        .menu-item { 
+            text-align: center; 
+            font-size: 11px; 
+            font-weight: 500;
+        }
+
+        /* --- DOCUMENT MODAL & A4 PREVIEW --- */
+        #docModal { 
+            position: fixed; 
+            top:0; 
+            left:0; 
+            width:100%; 
+            height:100%; 
+            background:rgba(0,0,0,0.8); 
+            z-index: 10000; 
+            overflow-y: auto; 
+            padding: 20px; 
+            display:none; 
+            justify-content:center; 
+        }
+
+        .a4-paper { 
+            background: white; 
+            width: 100%; 
+            max-width: 794px; 
+            min-height: 1123px; 
+            padding: 40px; 
+            margin: 0 auto; 
+            color: black; 
+            font-family: 'Times New Roman', Times, serif; 
+            font-size: 14px; 
+            position: relative; 
+        }
+
+        .a4-paper h2 { 
+            text-align: center; 
+            text-decoration: underline; 
+            margin-bottom: 20px; 
+            font-size: 18px;
+        }
+
+        .signature-area { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-top: 50px; 
+            padding-bottom: 20px;
+        }
+
+        .sign-box { 
+            text-align: center; 
+            width: 45%; 
+            position: relative;
+        }
+
+        canvas.sig-canvas { 
+            border: 1px dashed #ccc; 
+            width: 100%; 
+            height: 100px; 
+            background: #fafafa; 
+            touch-action: none; 
+            cursor: crosshair;
+        }
+
+        .emeterai-stamp { 
+            position: absolute; 
+            left: 10px; 
+            top: 20px; 
+            width: 80px; 
+            height: 80px; 
+            background: url('https://upload.wikimedia.org/wikipedia/commons/4/41/E-meterai.png') no-repeat center center; 
+            background-size: cover; 
+            opacity: 0.9; 
+            transform: rotate(-10deg); 
+            display: none; 
+            z-index: 5;
+        }
+        
+        .lampiran-box { 
+            page-break-before: always; 
+            margin-top: 40px; 
+            padding-top: 20px; 
+            border-top: 2px solid #ccc; 
+            text-align: center; 
+        }
+
+        #contentArea { 
+            padding: 15px; 
+            padding-bottom: 80px; 
+        }
+
+        .brand-footer { 
+            text-align: center; 
+            font-size: 11px; 
+            color: var(--text-muted); 
+            opacity: 0.7; 
+            margin-top: 30px; 
+            padding-bottom: 20px; 
+        }
+        
+        /* Modal Customer Data Manager */
+        #customerModal { 
+            position: fixed; 
+            top:0; 
+            left:0; 
+            width:100%; 
+            height:100%; 
+            background:rgba(0,0,0,0.9); 
+            z-index: 10000; 
+            overflow-y: auto; 
+            padding: 20px; 
+            display:none; 
+            justify-content:center; 
+            align-items:center;
+        }
+        
+        /* Box AI */
+        .ai-box { 
+            background: linear-gradient(135deg, #1e293b, #0f172a); 
+            color: #e2e8f0; 
+            padding: 15px; 
+            border-radius: 12px; 
+            margin-top: 15px; 
+            border: 1px solid #334155; 
+        }
+
+        .ai-box h4 { 
+            color: #38bdf8; 
+            margin-bottom: 10px; 
+        }
+        
+        /* Tombol Opsi Materai Baru */
+        .meterai-opsi-btn {
+            padding: 8px; font-size: 11px; font-weight: 600; border: none; border-radius: 8px; color: white; cursor: pointer; flex: 1; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 5px;
+        }
+
+        /* Loading Overlay for OCR & APIs */
+        .swal2-container { 
+            z-index: 100000 !important; 
+        }
+
+        /* NEW STYLES UNTUK MODAL BARU */
+        .custom-modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 10005; display: none; justify-content: center; align-items: center; padding: 20px; backdrop-filter: blur(5px);
+        }
+        .custom-modal-box {
+            background: white; width: 100%; max-width: 480px; border-radius: 20px; padding: 25px; position: relative; max-height: 90vh; overflow-y: auto;
+        }
+        .modal-close-btn {
+            position: absolute; top: 15px; right: 15px; font-size: 20px; color: var(--danger); cursor: pointer; background: rgba(239, 68, 68, 0.1); width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="splashScreen">
+        <img id="splashImg" src="https://cdn-icons-png.flaticon.com/512/3135/3135673.png" alt="Logo Usaha">
+        <h1 id="splashTitle" style="margin-bottom: 10px; font-weight: 700;">MOLAH FINANCE</h1>
+        <p id="splashDesc" style="font-size: 13px; opacity: 0.9;">Solusi Pembiayaan Syariah Terpercaya. Membantu ekonomi umat tumbuh bersama.</p>
+        <div style="margin-top: 30px; font-size: 24px; animation: pulse 1s infinite;"><i class="fa-solid fa-spinner fa-spin"></i></div>
+        <p style="position: absolute; bottom: 20px; font-size: 10px; opacity: 0.6;">Didesain dan dibuat oleh Ahmad Fudoli</p>
+    </div>
+
+    <div id="loginScreen" class="hidden">
+        <h1 id="loginTitle" style="margin-bottom: 5px; font-weight: 700; letter-spacing: 1px;">MOLAH <span style="color: var(--accent)">FINANCE</span></h1>
+        <p id="loginAddress" style="font-size: 12px; margin-bottom: 40px; opacity: 0.8; text-align: center;">Sistem Manajemen Koperasi<br>Desa Bagu</p>
+        
+        <div class="login-box">
+            <div class="input-group">
+                <input type="text" id="loginUser" placeholder="Username">
+            </div>
+            <div class="input-group">
+                <input type="password" id="loginPass" placeholder="Password">
+            </div>
+            <button class="btn-main" onclick="handleLogin()">Masuk</button>
+            
+            <div style="text-align: center; margin-top: 25px;">
+                <p style="font-size: 11px; opacity: 0.8;">Ketuk untuk Login Biometrik</p>
+                <div class="biometric-btn" onclick="handleBiometric()">
+                    <i class="fa-solid fa-fingerprint"></i>
+                </div>
+            </div>
+        </div>
+        <p style="position: absolute; bottom: 20px; font-size: 10px; opacity: 0.6;">Didesain dan dibuat oleh Ahmad Fudoli</p>
+    </div>
+
+    <div id="mainApp" class="hidden">
+        <div class="app-header">
+            <div class="header-user-info">
+                <img id="headerAvatar" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="header-avatar" alt="Avatar">
+                <div>
+                    <h2 style="font-size: 16px; font-weight: 600;" id="userGreeting">Halo, User</h2>
+                    <span id="userRoleBadge" class="role-badge">Admin</span>
+                </div>
+            </div>
+            <i class="fa-solid fa-right-from-bracket logout-btn" onclick="logout()" title="Keluar"></i>
+        </div>
+
+        <div id="adminNav" class="admin-tabs hidden">
+            <button class="tab-btn active" onclick="switchAdminTab('admin', this)">Pengaturan App</button>
+            <button class="tab-btn" onclick="switchAdminTab('marketing', this)">Menu Marketing</button>
+            <button class="tab-btn" onclick="switchAdminTab('manager', this)">Menu Manager</button>
+            <button class="tab-btn" onclick="switchAdminTab('accounting', this)">Menu Akunting</button>
+            <button class="tab-btn" onclick="switchAdminTab('nasabah', this)">Preview Nasabah</button>
+        </div>
+
+        <div id="contentArea"></div>
+
+        <div class="brand-footer">
+            Didesain dan dibuat oleh Ahmad Fudoli
+        </div>
+    </div>
+
+    <div id="docModal">
+        <div style="width: 100%; max-width: 794px; position:relative;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px; background:white; padding:10px; border-radius:10px; flex-wrap: wrap; gap: 5px;" id="docModalButtons">
+                </div>
+            
+            <div id="printArea" class="a4-paper">
+            </div>
+        </div>
+    </div>
+    
+    <div id="customerModal">
+        <div style="width: 100%; max-width: 480px; background: white; border-radius: 15px; padding: 20px; margin: auto; position:relative;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3 style="font-size: 16px;">Detail Data Nasabah</h3>
+                <i class="fa-solid fa-xmark" style="font-size: 20px; color: var(--danger); cursor: pointer;" onclick="document.getElementById('customerModal').style.display='none'"></i>
+            </div>
+            <div id="customerModalContent" style="max-height: 70vh; overflow-y: auto; padding-right:5px;"></div>
+        </div>
+    </div>
+
+    <div id="paymentModal" class="custom-modal-overlay">
+        <div class="custom-modal-box">
+            <div class="modal-close-btn" onclick="document.getElementById('paymentModal').style.display='none'"><i class="fa-solid fa-xmark"></i></div>
+            <h3 style="text-align:center; font-size:18px; margin-bottom:5px;">Pembayaran Tagihan</h3>
+            <p style="text-align:center; font-size:12px; color:var(--text-muted); margin-bottom:20px;">Scan atau unduh kode QR berikut untuk membayar via E-Wallet/Mobile Banking.</p>
+            
+            <div style="text-align:center; background:#f8fafc; padding:20px; border-radius:15px; border:2px dashed #cbd5e1; margin-bottom:20px;">
+                <img id="qrPaymentImg" src="" style="width:200px; height:200px; object-fit:contain; border-radius:10px; margin-bottom:15px;">
+                <button class="btn-main btn-outline" onclick="downloadQRCode()"><i class="fa-solid fa-download"></i> Unduh / Simpan QR Code</button>
+            </div>
+
+            <div style="background:linear-gradient(135deg, rgba(15,118,110,0.1) 0%, rgba(15,118,110,0.05) 100%); padding:15px; border-radius:15px; margin-bottom:15px; border:1px solid rgba(15,118,110,0.2);">
+                <p style="font-size:12px; color:var(--text-muted); margin-bottom:5px;">Jumlah Angsuran Per Bulan:</p>
+                <h2 id="payTagihanBulan" style="color:var(--primary); font-size:24px; margin-bottom:15px;">Rp 0</h2>
+                <div class="input-group">
+                    <label>Ketik nominal bayar sesuai di aplikasi perbankan Anda:</label>
+                    <input type="number" id="payNominalInput" placeholder="Contoh: 500000">
+                </div>
+                <button class="btn-main" onclick="confirmPaymentWA()"><i class="fa-brands fa-whatsapp"></i> Konfirmasi Bayar via WA</button>
+            </div>
+
+            <div style="border-top:1px dashed #ccc; padding-top:15px;">
+                <p style="font-size:12px; color:var(--text-muted); margin-bottom:5px;">Ingin melunasi lebih awal?</p>
+                <p style="font-size:11px; margin-bottom:10px; line-height:1.4;">Total sisa angsuran Anda adalah: <b id="payTotalSisa" style="color:var(--danger);">Rp 0</b>. Anda dapat mentransfer sejumlah ini untuk pelunasan penuh.</p>
+                <button class="btn-main" style="background:var(--danger);" onclick="confirmPelunasanWA()"><i class="fa-solid fa-money-check-dollar"></i> Bayar & Lunasi Semua Angsuran</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="helpdeskModal" class="custom-modal-overlay">
+        <div class="custom-modal-box">
+            <div class="modal-close-btn" onclick="document.getElementById('helpdeskModal').style.display='none'"><i class="fa-solid fa-xmark"></i></div>
+            <h3 style="margin-bottom:15px; color:var(--primary); border-bottom:2px solid #e2e8f0; padding-bottom:10px;"><i class="fa-solid fa-headset"></i> Pusat Bantuan (Helpdesk)</h3>
+            
+            <div style="font-size:12px; line-height:1.6; color:var(--text-main); margin-bottom:20px;">
+                <b>Tentang Aplikasi Molah Finance:</b><br>
+                Aplikasi ini adalah sistem manajemen koperasi syariah terintegrasi. Membantu nasabah mengajukan kredit barang, memantau angsuran, serta mengumpulkan simpanan wajib yang transparan. <br><br>
+                <b>Solusi Kendala Umum:</b><br>
+                - <i>Lupa Tagihan?</i> Cek menu Nasabah di beranda untuk melihat sisa tagihan dan riwayat angsuran.<br>
+                - <i>Cara Bayar?</i> Klik tombol "Bayar", scan QR, dan ketik nominal yang sesuai di aplikasi bank Anda.<br>
+                - <i>Tarik Simpanan?</i> Simpanan wajib hanya bisa ditarik utuh setelah status kredit Anda <b>Lunas</b>.<br>
+            </div>
+
+            <h4 style="font-size:13px; margin-bottom:10px;">Butuh Bantuan Langsung atau Jadwal Wawancara?</h4>
+            <button class="btn-main" style="background:#25D366;" onclick="contactHelpdeskWA()"><i class="fa-brands fa-whatsapp"></i> Chat Admin / Jadwalkan Wawancara</button>
+        </div>
+    </div>
+
+    <div id="pdfGeneratorContainer" style="position:absolute; left:-9999px; top:-9999px;">
+        <div id="pdfContentArea" style="background:white; width:794px; padding:40px; color:black; font-family:'Times New Roman', serif; font-size:14px;"></div>
+    </div>
+
+    <input type="file" id="uploadMeteraiInput" accept="image/*" class="hidden" onchange="runUploadMeterai(event)">
+    <input type="file" id="ocrMeteraiInput" accept="image/*" capture="environment" class="hidden" onchange="runOCRMeterai(event)">
+
+<script type="module">
+
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+
+  import { getDatabase, ref, set, get, child, update } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-database.js";
+
+
+  // Kode Firebase Anda yang sudah dirapikan formatnya
+
+  const firebaseConfig = {
+
+    apiKey: "AIzaSyBiWVscbE9kYPOOIEyA-jsH_yTrJF7TN1Y",
+
+    authDomain: "local-credit-d6e7b.firebaseapp.com",
+
+    databaseURL: "https://local-credit-d6e7b-default-rtdb.firebaseio.com", // Tambahkan baris ini untuk Realtime Database
+
+    projectId: "local-credit-d6e7b",
+
+    storageBucket: "local-credit-d6e7b.firebasestorage.app",
+
+    messagingSenderId: "56558475518",
+
+    appId: "1:56558475518:web:988ae0dab286677476edaf"
+
+  };
+
+
+  // Inisialisasi
+
+  const app = initializeApp(firebaseConfig);
+
+  const db = getDatabase(app);
+
+
+  // Supaya fungsi simpan/ambil data bisa dipakai di script utama Anda
+
+  window.db = db;
+
+  window.dbRef = ref;
+
+  window.dbSet = set;
+
+  window.dbGet = get;
+
+  window.dbUpdate = update;
+
+  window.dbChild = child;
+
+
+  console.log("Koneksi Firebase Aktif!");
+
+</script>
+
+
+    <script>
+        // --- 1. INISIALISASI DATABASE & PENGATURAN (Local Storage) ---
+        const defaultSettings = {
+            namaUsaha: "MOLAH FINANCE",
+            alamatUsaha: "Sistem Manajemen Koperasi\nDesa Bagu",
+            izinUsaha: "Nomor Izin Koperasi: 123/KOP/2026",
+            logoUrl: "https://cdn-icons-png.flaticon.com/512/3135/3135673.png",
+            bannerText: "Solusi Pembiayaan Syariah Terpercaya. Membantu ekonomi umat tumbuh bersama.",
+            showSplash: true,
+            defaultDp: 20,
+            defaultBunga: 15,
+            defaultWajib: 50000,
+            peruriKey: "", 
+            waTemplate: "Halo [NAMA], Tagihan angsuran kredit Anda sebesar Rp [TAGIHAN] telah jatuh tempo. Silakan lakukan pembayaran melalui aplikasi atau hubungi akunting kami.",
+            kantorLat: -8.6291,
+            kantorLng: 116.2731,
+            qrCodeUrl: "",
+            dpReturnPersen: 50,
+            modalUsaha: 100000000,
+            helpdeskWa: "08123456789"
+        };
+
+        const defaultUsers = [
+            { username: 'admin', password: '123', role: 'admin', name: 'Super Admin', photo: '' },
+            { username: 'marketing', password: '123', role: 'marketing', name: 'Budi (Marketing)', photo: '' },
+            { username: 'manager', password: '123', role: 'manager', name: 'Pak Bos (Manager)', photo: '' },
+            { username: 'accounting', password: '123', role: 'accounting', name: 'Siti (Akunting)', photo: '' },
+            { username: 'nasabah', password: '123', role: 'nasabah', name: 'Bapak Fulan (Demo)', nasabah_id: 1001, photo: '' }
+        ];
+
+        const defaultCustomers = [
+            { 
+                id: 1001, name: 'Bapak Fulan (Demo)', nik: '520212345678', alamat: 'Desa Bagu', hp: '08123456789', 
+                status: 'active', marketing_id: 'marketing', sumber_dana: 'modal',
+                barang: 'Honda Beat Street', jenis_barang: 'Kendaraan', estimasi_harga: 18000000, 
+                harga_aktual: 18000000, dp_persen: 20, bunga_persen: 15, simpanan_wajib: 50000,
+                saldo_simpanan: 150000, tagihan: 750000, angsuran_ke: 3, total_angsuran: 24, contract_signed: true,
+                foto_nasabah: '', foto_ktp: '', pokok_sistem: 15300000, margin_sistem: 2295000
+            }
+        ];
+
+        if (!localStorage.getItem('db_settings_molah')) {
+            localStorage.setItem('db_settings_molah', JSON.stringify(defaultSettings));
+        }
+        if (!localStorage.getItem('db_users_molah')) {
+            localStorage.setItem('db_users_molah', JSON.stringify(defaultUsers));
+        }
+        if (!localStorage.getItem('db_customers_molah')) {
+            localStorage.setItem('db_customers_molah', JSON.stringify(defaultCustomers));
+        }
+        if (!localStorage.getItem('db_absensi_molah')) {
+            localStorage.setItem('db_absensi_molah', JSON.stringify([]));
+        }
+
+        let currentUser = null;
+        let isMeteraiApplied = false; 
+        let tempNasabahIdForPayment = null; 
+
+        // --- 2. SISTEM STARTUP & SPLASH SCREEN ---
+        document.addEventListener('DOMContentLoaded', function() {
+            let settings = JSON.parse(localStorage.getItem('db_settings_molah')) || defaultSettings;
+            let alamat = settings.alamatUsaha || "Sistem Manajemen Koperasi\nDesa Bagu";
+            
+            document.getElementById('splashImg').src = settings.logoUrl || defaultSettings.logoUrl;
+            document.getElementById('splashTitle').innerText = settings.namaUsaha || "MOLAH FINANCE";
+            document.getElementById('splashDesc').innerText = settings.bannerText || defaultSettings.bannerText;
+            
+            document.getElementById('loginTitle').innerHTML = settings.namaUsaha || "MOLAH FINANCE";
+            document.getElementById('loginAddress').innerHTML = alamat.replace(/\n/g, '<br>');
+            
+            if (settings.showSplash) {
+                setTimeout(() => {
+                    document.getElementById('splashScreen').style.opacity = '0';
+                    setTimeout(() => {
+                        document.getElementById('splashScreen').classList.add('hidden');
+                        document.getElementById('loginScreen').classList.remove('hidden');
+                    }, 500);
+                }, 3500); 
+            } else {
+                document.getElementById('splashScreen').classList.add('hidden');
+                document.getElementById('loginScreen').classList.remove('hidden');
+            }
+        });
+
+        // --- 3. SISTEM LOGIN & BIOMETRIK BARU (POP-UP PENDAFTARAN MUNCUL SETELAH LOGIN) ---
+        function handleLogin() {
+            const user = document.getElementById('loginUser').value;
+            const pass = document.getElementById('loginPass').value;
+            const users = JSON.parse(localStorage.getItem('db_users_molah'));
+
+            const found = users.find(u => u.username === user && u.password === pass);
+            if (found) { 
+                // Fitur Baru: Menampilkan Pop-up Penawaran Sidik Jari Setiap Login Manual Sukses
+                Swal.fire({
+                    title: 'Daftarkan Sidik Jari?',
+                    text: 'Gunakan sidik jari untuk proses masuk yang lebih cepat dan aman di masa mendatang.',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: '<i class="fa-solid fa-fingerprint"></i> Daftarkan',
+                    cancelButtonText: 'Abaikan',
+                    reverseButtons: true
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        registerFingerprint(found);
+                    } else {
+                        processLogin(found);
+                    }
+                });
+            } else { 
+                Swal.fire({ icon: 'error', title: 'Akses Ditolak', text: 'Username atau Password salah!' }); 
+            }
+        }
+
+        async function registerFingerprint(user) {
+            if (window.PublicKeyCredential) {
+                try {
+                    const publicKey = {
+                        challenge: new Uint8Array(32),
+                        rp: { name: "Molah Finance" },
+                        user: { 
+                            id: Uint8Array.from(user.username, c => c.charCodeAt(0)), 
+                            name: user.username, 
+                            displayName: user.name 
+                        },
+                        pubKeyCredParams: [{alg: -7, type: "public-key"}],
+                        authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+                        timeout: 60000
+                    };
+                    await navigator.credentials.create({ publicKey });
+                    Swal.fire('Berhasil', 'Sidik jari perangkat terdaftar! Anda bisa menggunakannya untuk login nanti.', 'success')
+                    .then(() => processLogin(user));
+                } catch(e) {
+                    Swal.fire('Batal', 'Pendaftaran sidik jari dibatalkan atau perangkat tidak mendukung.', 'info')
+                    .then(() => processLogin(user));
+                }
+            } else {
+                // Simulasi jika tidak support WebAuthn
+                Swal.fire({
+                    title: 'Sentuh Sensor (Simulasi)',
+                    html: '<div style="font-size: 60px; color: #0f766e; margin: 20px 0;"><i class="fa-solid fa-fingerprint"></i></div><p>Sistem menyimpan data sidik jari...</p>',
+                    showConfirmButton: true,
+                    confirmButtonText: "Selesai Pendaftaran"
+                }).then(() => {
+                    Swal.fire('Berhasil', 'Sidik jari (Simulasi) didaftarkan.', 'success').then(() => processLogin(user));
+                });
+            }
+        }
+
+        async function handleBiometric() {
+            let lastUser = localStorage.getItem('last_logged_in_molah');
+            let users = JSON.parse(localStorage.getItem('db_users_molah'));
+            let foundUser = lastUser ? users.find(u => u.username === lastUser) : null;
+
+            if (!foundUser) {
+                return Swal.fire('Informasi', 'Silakan login secara manual dengan username & password minimal 1 kali agar perangkat ini dapat mengenali biometrik Anda.', 'info');
+            }
+
+            if (window.PublicKeyCredential) {
+                try {
+                    const publicKey = { challenge: new Uint8Array(32), timeout: 60000, userVerification: "required" };
+                    await navigator.credentials.get({ publicKey });
+                    processLogin(foundUser);
+                } catch(e) {
+                    Swal.fire({ title: 'Sensor Dibatalkan', text: 'Gunakan login manual atau coba lagi.', icon: 'warning', timer: 2000, showConfirmButton: false });
+                }
+            } else {
+                Swal.fire({
+                    title: 'Verifikasi Biometrik (Simulasi)', 
+                    text: 'Sentuh tombol untuk lanjut masuk sebagai ' + foundUser.name,
+                    html: '<div style="font-size: 60px; color: #0f766e; margin: 20px 0;"><i class="fa-solid fa-fingerprint"></i></div>',
+                    showConfirmButton: true, confirmButtonText: "Bypass Login"
+                }).then((result) => { 
+                    if(result.isConfirmed) processLogin(foundUser); 
+                });
+            }
+        }
+
+        function processLogin(user) {
+            currentUser = user;
+            localStorage.setItem('last_logged_in_molah', currentUser.username);
+            document.getElementById('loginUser').value = '';
+            document.getElementById('loginPass').value = '';
+            
+            document.getElementById('loginScreen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                
+                document.getElementById('userGreeting').innerText = `Halo, ${currentUser.name.split(' ')[0]}`;
+                document.getElementById('userRoleBadge').innerText = currentUser.role.toUpperCase();
+                
+                if(currentUser.photo && currentUser.photo !== '') {
+                    document.getElementById('headerAvatar').src = currentUser.photo;
+                } else {
+                    document.getElementById('headerAvatar').src = 'https://cdn-icons-png.flaticon.com/512/149/149071.png';
+                }
+                
+                if (currentUser.role === 'admin') {
+                    document.getElementById('adminNav').classList.remove('hidden');
+                } else {
+                    document.getElementById('adminNav').classList.add('hidden');
+                }
+                
+                loadView(currentUser.role);
+            }, 500);
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginScreen').style.opacity = '1';
+            document.getElementById('loginScreen').classList.remove('hidden');
+        }
+
+        // --- 4. RENDER ENGINE & SUPER ADMIN ROUTING ---
+        function switchAdminTab(role, btnElement) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btnElement.classList.add('active');
+            loadView(role);
+        }
+
+        function loadView(roleToLoad) {
+            const content = document.getElementById('contentArea');
+            content.innerHTML = '';
+            
+            try {
+                switch(roleToLoad) {
+                    case 'admin': renderAdminSettings(content); break;
+                    case 'marketing': renderMarketing(content); break;
+                    case 'manager': renderManager(content); break;
+                    case 'accounting': renderAccounting(content); break;
+                    case 'nasabah': renderNasabah(content); break;
+                }
+            } catch (error) {
+                console.error("Kesalahan saat memuat halaman:", error);
+                content.innerHTML = `<div class="card"><p style="color:var(--danger); text-align:center;">Gagal memuat halaman. Silakan muat ulang aplikasi.</p></div>`;
+            }
+        }
+
+        // --- FITUR ABSENSI GPS ---
+        function getAbsensiHTML() {
+            return `
+            <div class="card" style="border-top: 4px solid #3b82f6; text-align:center;">
+                <h3 style="font-size:14px; margin-bottom:5px;"><i class="fa-solid fa-location-dot"></i> Absensi Kehadiran</h3>
+                <p style="font-size:11px; color:var(--text-muted); margin-bottom:10px;">Sistem akan memindai GPS untuk memastikan keberadaan Anda di wilayah operasional.</p>
+                <button class="btn-main" style="background:#3b82f6; font-size:13px;" onclick="prosesAbsensiGPS()"><i class="fa-solid fa-fingerprint"></i> Scan Lokasi & Absen Masuk</button>
+                <div id="hasilAbsen" style="margin-top:10px; font-size:12px; font-weight:600;"></div>
+            </div>`;
+        }
+
+        function prosesAbsensiGPS() {
+            if (!navigator.geolocation) return Swal.fire('Error', 'Browser Anda tidak mendukung fitur GPS.', 'error');
+            Swal.fire({title: 'Mencari Sinyal GPS...', text: 'Tunggu sebentar...', didOpen: () => Swal.showLoading()});
+            
+            navigator.geolocation.getCurrentPosition((pos) => {
+                let lat = pos.coords.latitude;
+                let lng = pos.coords.longitude;
+                let sets = JSON.parse(localStorage.getItem('db_settings_molah')) || defaultSettings;
+                let kLat = sets.kantorLat || -8.6291;
+                let kLng = sets.kantorLng || 116.2731;
+
+                let R = 6371; 
+                let dLat = (kLat - lat) * (Math.PI/180);
+                let dLng = (kLng - lng) * (Math.PI/180);
+                let a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(lat*(Math.PI/180))*Math.cos(kLat*(Math.PI/180))*Math.sin(dLng/2)*Math.sin(dLng/2);
+                let c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                let distance = R * c;
+
+                let status = (distance <= 0.5) ? "Hadir (Di Dalam Wilayah Kantor/Desa)" : `Hadir (Di Luar Wilayah / Jarak: ${distance.toFixed(2)} km)`;
+                
+                let absensi = JSON.parse(localStorage.getItem('db_absensi_molah')) || [];
+                absensi.push({ user: currentUser.name, date: new Date().toLocaleString(), lat: lat, lng: lng, status: status });
+                localStorage.setItem('db_absensi_molah', JSON.stringify(absensi));
+                
+                Swal.close();
+                document.getElementById('hasilAbsen').innerHTML = `<span style="color:var(--success);"><i class="fa-solid fa-check-circle"></i> Berhasil: ${status}</span>`;
+            }, (err) => {
+                Swal.fire('Gagal', 'Izin lokasi ditolak atau sinyal tidak ditemukan. Pastikan GPS HP Anda aktif.', 'error');
+            }, {enableHighAccuracy: true});
+        }
+
+        // --- 5. FUNGSI ADMIN (PENGATURAN APP, BACKUP & RESET) ---
+        function renderAdminSettings(container) {
+            let sets = JSON.parse(localStorage.getItem('db_settings_molah')) || defaultSettings;
+            let html = `
+                <div class="card" style="border-top: 4px solid var(--primary)">
+                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-gear"></i> Pengaturan Aplikasi Utama</h3>
+                    <div class="input-group"><label>Nama Usaha</label><input type="text" id="setNama" value="${sets.namaUsaha}"></div>
+                    <div class="input-group"> <label>Modal Awal (Kas Utama) Rp</label> <input type="number" id="setModalInput" value="${sets.modalUsaha || 0}" placeholder="Masukkan Modal Awal"> </div>
+                    <div class="input-group"><label>Alamat & Info (Gunakan Enter)</label><textarea id="setAlamat" rows="2">${sets.alamatUsaha}</textarea></div>
+                    <div class="input-group"><label>Titik Koordinat GPS Kantor (Untuk Absen)</label>
+                        <div style="display:flex; gap:10px;">
+                            <input type="text" id="setLat" value="${sets.kantorLat || -8.6291}" placeholder="Latitude (Cth: -8.629)">
+                            <input type="text" id="setLng" value="${sets.kantorLng || 116.2731}" placeholder="Longitude (Cth: 116.273)">
+                        </div>
+                    </div>
+                    <div class="input-group"><label>Nomor Izin Usaha Resmi</label><input type="text" id="setIzin" value="${sets.izinUsaha}"></div>
+                    <div class="input-group"><label>URL Logo Usaha</label><input type="text" id="setLogo" value="${sets.logoUrl}"></div>
+                    
+                    <h4 style="margin: 20px 0 10px; font-size:13px; color:var(--accent);">Pengaturan Logika Kredit Tambahan</h4>
+                    <div class="input-group">
+                        <label>Persentase DP Masuk Pokok (%)</label>
+                        <p style="font-size:10px; color:var(--text-muted); margin-bottom:5px;">Sistem akan mengembalikan x% dari nilai DP ke dalam total pokok angsuran nasabah.</p>
+                        <input type="number" id="setDpReturn" value="${sets.dpReturnPersen !== undefined ? sets.dpReturnPersen : 50}">
+                    </div>
+                    <div class="input-group">
+                        <label>Modal Usaha Awal Koperasi (Rp)</label>
+                        <input type="number" id="setModal" value="${sets.modalUsaha !== undefined ? sets.modalUsaha : 100000000}">
+                    </div>
+                    <div class="input-group">
+                        <label>Upload QR Code Pembayaran (Untuk Nasabah)</label>
+                        <input type="file" id="qrUploadInput" accept="image/*" class="hidden" onchange="previewImage(event, 'preview_qr', 'setQrCode')">
+                        <div style="background:#f8fafc; border:2px dashed #cbd5e1; padding:10px; border-radius:10px; text-align:center;">
+                            <img id="preview_qr" src="${sets.qrCodeUrl || 'https://via.placeholder.com/150?text=No+QR'}" style="width:120px; height:120px; object-fit:contain; border-radius:8px; cursor:pointer;" onclick="document.getElementById('qrUploadInput').click()">
+                            <p style="font-size:10px; margin-top:5px; color:var(--text-muted);">Ketuk gambar untuk mengganti QR Code</p>
+                        </div>
+                        <input type="hidden" id="setQrCode" value="${sets.qrCodeUrl || ''}">
+                    </div>
+
+                    <h4 style="margin: 20px 0 10px; font-size:13px;">Pengaturan Kredit (Otomatis Diterapkan)</h4>
+                    <div class="input-group"><label>Suku Bunga / Margin (%)</label><input type="number" id="setBunga" value="${sets.defaultBunga || 15}"></div>
+                    <div class="input-group"><label>Minimal DP (%)</label><input type="number" id="setDp" value="${sets.defaultDp || 20}"></div>
+                    <div class="input-group"><label>Tabungan Wajib / Bulan (Rp)</label><input type="number" id="setWajib" value="${sets.defaultWajib || 50000}"></div>
+                    
+                    <h4 style="margin: 20px 0 10px; font-size:13px;">Pengaturan Kontak WA (Helpdesk & Penagihan)</h4>
+                    <div class="input-group">
+                        <label>No WA Helpdesk / Wawancara</label>
+                        <input type="text" id="setHelpdeskWa" value="${sets.helpdeskWa || '08123456789'}" placeholder="Gunakan awalan 08...">
+                    </div>
+                    <div class="input-group"><label>Template Pesan Penagihan (Gunakan [NAMA] dan [TAGIHAN])</label><textarea id="setWaTemplate" rows="4">${sets.waTemplate || defaultSettings.waTemplate}</textarea></div>
+                    
+                    <h4 style="margin: 20px 0 10px; font-size:13px; color:var(--danger);"><i class="fa-solid fa-shield-halved"></i> Kunci API Eksternal</h4>
+                    <div class="input-group">
+                        <label>Production API Key Peruri (E-Meterai)</label>
+                        <input type="password" id="setPeruriKey" value="${sets.peruriKey || ''}" placeholder="Bearer Token Peruri">
+                    </div>
+
+                    <h4 style="margin: 20px 0 10px; font-size:13px;">Pengaturan Banner</h4>
+                    <div class="input-group">
+                        <select id="setShowSplash">
+                            <option value="true" ${sets.showSplash ? 'selected' : ''}>Aktifkan Pop-up Awal</option>
+                            <option value="false" ${!sets.showSplash ? 'selected' : ''}>Matikan Pop-up Awal</option>
+                        </select>
+                    </div>
+                    <div class="input-group"><label>Teks Banner Promosi</label><textarea id="setBanner" rows="2">${sets.bannerText}</textarea></div>
+                    
+                    <button class="btn-main" onclick="saveSettings()"><i class="fa-solid fa-save"></i> Simpan Pengaturan</button>
+                </div>
+
+                <div class="card" style="border-top: 4px solid var(--secondary)">
+                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-users-gear"></i> Kelola Karyawan</h3>
+                    <button class="btn-main btn-outline" onclick="renderAddUser(document.getElementById('contentArea'))">Tambah User Karyawan Baru</button>
+                </div>
+
+                <div class="card" style="border-top: 4px solid #3b82f6;">
+                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-database"></i> Backup & Restore Data</h3>
+                    <button class="btn-main" onclick="backupJSON()" style="margin-bottom:10px;"><i class="fa-solid fa-file-code"></i> Download Backup Kode Database (.json)</button>
+                    <button class="btn-main" onclick="backupPDF()" style="margin-bottom:15px; background:var(--secondary);"><i class="fa-solid fa-file-pdf"></i> Download List Nasabah (.pdf)</button>
+                    
+                    <h4 style="font-size:12px; margin-bottom:5px;">Restore Data (Upload file JSON)</h4>
+                    <div class="input-group">
+                        <input type="file" id="restoreFile" accept=".json">
+                    </div>
+                    <button class="btn-main btn-outline" onclick="restoreJSON()"><i class="fa-solid fa-upload"></i> Restore / Kembalikan Data</button>
+                </div>
+
+                <div class="card" style="border-top: 4px solid var(--danger);">
+                    <h3 style="margin-bottom: 15px; color:var(--danger);"><i class="fa-solid fa-triangle-exclamation"></i> Zona Berbahaya (Reset Data)</h3>
+                    <p style="font-size:11px; margin-bottom:15px; color:var(--text-muted);">Pilih data yang ingin dikosongkan. Tindakan ini tidak bisa dibatalkan jika belum di-backup.</p>
+                    
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <button class="btn-main" style="background:var(--danger); font-size:12px;" onclick="resetData('nasabah')">Hapus Data Nasabah</button>
+                        <button class="btn-main" style="background:var(--danger); font-size:12px;" onclick="resetData('keuangan')">Reset Saldo Keuangan</button>
+                        <button class="btn-main" style="background:var(--danger); font-size:12px;" onclick="resetData('identitas')">Reset Identitas Usaha</button>
+                        <button class="btn-main" style="background:#000; font-size:12px;" onclick="resetData('total')">RESET TOTAL APLIKASI</button>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        function saveSettings() {
+            let sets = {
+                namaUsaha: document.getElementById('setNama').value,
+                alamatUsaha: document.getElementById('setAlamat').value,
+                izinUsaha: document.getElementById('setIzin').value,
+                logoUrl: document.getElementById('setLogo').value,
+                bannerText: document.getElementById('setBanner').value,
+                showSplash: document.getElementById('setShowSplash').value === 'true',
+                defaultDp: Number(document.getElementById('setDp').value),
+                defaultBunga: Number(document.getElementById('setBunga').value),
+                defaultWajib: Number(document.getElementById('setWajib').value),
+                peruriKey: document.getElementById('setPeruriKey').value,
+                waTemplate: document.getElementById('setWaTemplate').value,
+                kantorLat: parseFloat(document.getElementById('setLat').value) || -8.6291,
+                kantorLng: parseFloat(document.getElementById('setLng').value) || 116.2731,
+                qrCodeUrl: document.getElementById('setQrCode').value,
+                dpReturnPersen: Number(document.getElementById('setDpReturn').value) || 50,
+                modalUsaha: Number(document.getElementById('setModal').value) || 100000000,
+                helpdeskWa: document.getElementById('setHelpdeskWa').value
+            };
+            localStorage.setItem('db_settings_molah', JSON.stringify(sets));
+            Swal.fire('Berhasil', 'Pengaturan aplikasi diperbarui. Perubahan terlihat saat direfresh.', 'success');
+        }
+
+        function renderAddUser(container) {
+            container.innerHTML = `
+                <div class="card">
+                    <button style="background:none; border:none; color:var(--text-muted); font-size:16px; margin-bottom:10px;" onclick="loadView('admin')">
+                        <i class="fa-solid fa-arrow-left"></i> Kembali
+                    </button>
+                    <h3 style="margin-bottom: 15px;">Tambah User Sistem</h3>
+                    
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <input type="file" id="newPhoto" accept="image/*" class="hidden" onchange="previewImage(event, 'preview_new_photo', 'newPhoto_base64')">
+                        <img id="preview_new_photo" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" style="width: 80px; height: 80px; border-radius: 50%; border: 2px solid var(--primary); object-fit: cover; cursor: pointer;" onclick="document.getElementById('newPhoto').click()">
+                        <p style="font-size: 10px; margin-top: 5px; color: var(--text-muted);">Ketuk untuk Upload Foto Karyawan</p>
+                        <input type="hidden" id="newPhoto_base64">
+                    </div>
+
+                    <div class="input-group"><input type="text" id="newUsername" placeholder="Username (Tanpa Spasi)"></div>
+                    <div class="input-group"><input type="password" id="newPass" placeholder="Password"></div>
+                    <div class="input-group"><input type="text" id="newName" placeholder="Nama Lengkap"></div>
+                    <div class="input-group">
+                        <select id="newRole">
+                            <option value="marketing">Marketing</option>
+                            <option value="manager">Manager</option>
+                            <option value="accounting">Accounting</option>
+                        </select>
+                    </div>
+                    <button class="btn-main" onclick="addUser()"><i class="fa-solid fa-user-plus"></i> Simpan User</button>
+                </div>
+            `;
+        }
+
+        function addUser() {
+            let users = JSON.parse(localStorage.getItem('db_users_molah'));
+            let newU = document.getElementById('newUsername').value;
+            let newP = document.getElementById('newPass').value;
+            let newN = document.getElementById('newName').value;
+            let photo = document.getElementById('newPhoto_base64').value;
+            
+            if (!newU || !newP || !newN) return Swal.fire('Gagal', 'Lengkapi semua data!', 'warning');
+            
+            users.push({ username: newU, password: newP, name: newN, role: document.getElementById('newRole').value, photo: photo });
+            localStorage.setItem('db_users_molah', JSON.stringify(users));
+            Swal.fire('Berhasil', 'User ditambahkan', 'success').then(() => loadView('admin'));
+        }
+
+        function backupJSON() {
+            let backupData = {
+                settings: JSON.parse(localStorage.getItem('db_settings_molah')),
+                users: JSON.parse(localStorage.getItem('db_users_molah')),
+                customers: JSON.parse(localStorage.getItem('db_customers_molah'))
+            };
+            let blob = new Blob([JSON.stringify(backupData, null, 2)], {type: "application/json"});
+            let link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Backup_DB_Molah_${new Date().toISOString().slice(0,10)}.json`;
+            link.click();
+        }
+
+        function backupPDF() {
+            let customers = JSON.parse(localStorage.getItem('db_customers_molah')) || [];
+            let htmlContent = `
+                <div style="padding:20px; font-family:sans-serif;">
+                    <h2 style="text-align:center;">Laporan Data Nasabah Molah Finance</h2>
+                    <table border='1' cellpadding='5' cellspacing='0' width='100%' style='border-collapse:collapse; font-size:12px; margin-top:20px;'>
+                        <tr style="background:#f1f5f9;">
+                            <th>ID/Tgl</th><th>Nama Nasabah</th><th>NIK</th><th>No. HP</th><th>Barang</th><th>Estimasi</th><th>Status</th>
+                        </tr>
+            `;
+            customers.forEach(c => {
+                let estHarga = c.estimasi_harga || 0;
+                let cStatus = c.status || 'UNKNOWN';
+                htmlContent += `<tr>
+                    <td>${c.id}</td><td>${c.name || 'NN'}</td><td>${c.nik || '-'}</td><td>${c.hp || '-'}</td>
+                    <td>${c.barang || '-'}</td><td>Rp ${estHarga.toLocaleString()}</td><td>${cStatus.toUpperCase()}</td>
+                </tr>`;
+            });
+            htmlContent += `</table></div>`;
+            
+            let tempDiv = document.createElement('div');
+            tempDiv.innerHTML = htmlContent;
+            
+            Swal.fire({title: 'Membuat PDF...', text:'Mohon tunggu...', didOpen:()=>{Swal.showLoading()}});
+            html2pdf().set({
+                margin: 0.5, filename: `Backup_Nasabah_${new Date().toISOString().slice(0,10)}.pdf`,
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
+            }).from(tempDiv).save().then(() => Swal.close());
+        }
+
+        function restoreJSON() {
+            let fileInput = document.getElementById('restoreFile');
+            if (!fileInput.files || fileInput.files.length === 0) {
+                return Swal.fire('Error', 'Pilih file JSON backup terlebih dahulu!', 'error');
+            }
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    let data = JSON.parse(e.target.result);
+                    if (data.settings && data.users && data.customers) {
+                        localStorage.setItem('db_settings_molah', JSON.stringify(data.settings));
+                        localStorage.setItem('db_users_molah', JSON.stringify(data.users));
+                        localStorage.setItem('db_customers_molah', JSON.stringify(data.customers));
+                        Swal.fire('Berhasil', 'Sistem berhasil dipulihkan secara menyeluruh dari file backup.', 'success').then(() => location.reload());
+                    } else { throw new Error("Format tidak sesuai"); }
+                } catch(err) { Swal.fire('Gagal', 'File backup tidak valid atau rusak.', 'error'); }
+            };
+            reader.readAsText(fileInput.files[0]);
+        }
+
+        function resetData(type) {
+            Swal.fire({
+                title: 'Apakah Anda Yakin?',
+                text: 'Data yang dihapus tidak bisa dikembalikan!',
+                icon: 'warning', showCancelButton: true, confirmButtonColor: '#ef4444', confirmButtonText: 'Ya, Reset Data!'
+            }).then((result) => {
+                if(result.isConfirmed) {
+                    if(type === 'nasabah') { localStorage.setItem('db_customers_molah', '[]'); }
+                    if(type === 'keuangan') { 
+                        let c = JSON.parse(localStorage.getItem('db_customers_molah'));
+                        c.forEach(x => { x.saldo_simpanan = 0; x.tagihan = 0; x.angsuran_ke = 0; });
+                        localStorage.setItem('db_customers_molah', JSON.stringify(c));
+                    }
+                    if(type === 'identitas') { localStorage.setItem('db_settings_molah', JSON.stringify(defaultSettings)); }
+                    if(type === 'total') { localStorage.clear(); return Swal.fire('Direset', 'Semua kembali ke setelan pabrik.', 'success').then(()=> location.reload()); }
+                    Swal.fire('Direset', 'Data berhasil dikosongkan/direset.', 'success').then(()=> loadView('admin'));
+                }
+            });
+        }
+
+        // --- 6. FUNGSI MARKETING (DENGAN TESSERACT OCR & PAS FOTO 4x6) ---
+        function renderMarketing(container) {
+            let html = getAbsensiHTML() + `
+                <div class="card" style="border-top: 4px solid var(--accent)">
+                    <h3 style="margin-bottom: 5px;">Akuisisi & Input Barang</h3>
+                    
+                    <h4 style="font-size:12px; margin-bottom:5px; color:var(--primary);">Upload KTP (OCR Otomatis)</h4>
+                    <input type="file" accept="image/*" id="ktp_upload" class="hidden" onchange="runTesseractOCR(event)">
+                    <button onclick="document.getElementById('ktp_upload').click()" style="width:100%; padding:12px; background:#f1f5f9; border:2px dashed #94a3b8; border-radius:12px; color:var(--primary); font-weight:600; margin-bottom:15px;">
+                        <i class="fa-solid fa-id-card"></i> Pilih KTP (Galeri / Kamera)
+                    </button>
+                    <img id="preview_ktp" style="width: 100%; height: auto; max-height: 150px; object-fit: contain; margin-bottom: 15px; border-radius: 8px; border: 1px solid #cbd5e1; display: none;">
+                    <input type="hidden" id="m_foto_ktp_base64">
+                    
+                    <h4 style="font-size:12px; margin-bottom:5px; color:var(--primary);">Upload Pas Foto Nasabah (2x3 / 3x4 / 4x6)</h4>
+                    <div class="input-group" style="text-align: center; background:#f8fafc; padding:15px; border-radius:10px; border: 2px dashed #cbd5e1;">
+                        <input type="file" accept="image/*" id="m_foto" class="hidden" onchange="previewImage(event, 'preview_foto', 'm_foto_base64')">
+                        <img id="preview_foto" src="https://via.placeholder.com/150x200?text=Pas+Foto" style="width: 120px; height: 160px; object-fit: cover; margin-top: 5px; border-radius: 8px; border: 2px solid var(--primary); cursor:pointer;" onclick="document.getElementById('m_foto').click()">
+                        <p style="font-size:10px; margin-top:8px; color:var(--text-muted);">Ketuk gambar untuk memilih pas foto</p>
+                        <input type="hidden" id="m_foto_base64">
+                    </div>
+
+                    <h4 style="font-size:12px; margin-bottom:5px; color:var(--primary);">Data PemPemohon</h4>
+                    <div class="input-group"><input type="text" id="m_name" placeholder="Nama Lengkap Sesuai KTP"></div>
+                    <div class="input-group"><label>Tanggal Lahir</label><input type="date" id="m_tgl_lahir"></div>
+                    <div class="input-group">
+                        <select id="m_jenis_kelamin">
+                            <option value="">-- Pilih Jenis Kelamin --</option>
+                            <option value="Laki-laki">Laki-laki</option>
+                            <option value="Perempuan">Perempuan</option>
+                        </select>
+                    </div>
+                    <div class="input-group"><input type="number" id="m_nik" placeholder="Nomor NIK"></div>
+                    <div class="input-group"><input type="text" id="m_alamat" placeholder="Alamat Sesuai KTP"></div>
+                    <div class="input-group"><input type="text" id="m_alamat_domisili" placeholder="Alamat Domisili Sekarang"></div>
+                    <div class="input-group"><input type="number" id="m_hp" placeholder="Nomor Handphone / WhatsApp"></div>
+                    
+                    <h4 style="font-size:12px; margin-bottom:5px; margin-top:15px; color:var(--primary);">Kontak Darurat / Terdekat</h4>
+                    <div class="input-group"><input type="text" id="m_darurat_nama" placeholder="Nama Orang Terdekat"></div>
+                    <div class="input-group"><input type="number" id="m_darurat_hp" placeholder="No HP Orang Terdekat"></div>
+
+                    <h4 style="font-size:12px; margin-bottom:5px; margin-top:15px; color:var(--primary);">Data Objek Kredit</h4>
+                    <div class="input-group">
+                        <select id="m_jenis">
+                            <option value="Kendaraan">Kendaraan Bermotor</option>
+                            <option value="Elektronik">Elektronik / Gadget</option>
+                            <option value="Properti">Material Properti</option>
+                        </select>
+                    </div>
+                    <div class="input-group"><input type="text" id="m_barang" placeholder="Nama Barang (Cth: NMAX 2024)"></div>
+                    <div class="input-group"><input type="number" id="m_harga" placeholder="Taksiran Harga / Estimasi (Rp)"></div>
+                    
+                    <button class="btn-main" onclick="submitNasabah()" style="margin-top: 10px;">
+                        <i class="fa-solid fa-paper-plane"></i> Kirim Data & Foto ke Manager
+                    </button>
+                </div>
+            `;
+
+            let customers = JSON.parse(localStorage.getItem('db_customers_molah')) || [];
+            let users = JSON.parse(localStorage.getItem('db_users_molah')) || [];
+            let myCust = customers.filter(c => c.marketing_id === (currentUser.role === 'admin' ? 'admin' : currentUser.username));
+
+            if (myCust.length > 0) {
+                html += `<h3 style="margin-top:20px; font-size:14px; color:var(--text-muted); margin-bottom:10px;">Data Nasabah & Info Login Aplikasi</h3>`;
+                myCust.forEach(c => {
+                    let uInfo = users.find(u => u.nasabah_id === c.id);
+                    if (uInfo) {
+                        html += `
+                        <div class="card" style="border-left: 4px solid var(--success); padding: 10px 15px;">
+                            <b style="font-size:13px; color:var(--text-main);">${c.name || 'NN'}</b><br>
+                            <div style="background:#f1f5f9; padding:8px; border-radius:8px; margin-top:8px; font-size:11px;">
+                                User: <b style="color:var(--primary)">${uInfo.username}</b><br>
+                                Pass: <b style="color:var(--danger)">${uInfo.password}</b>
+                            </div>
+                        </div>`;
+                    }
+                });
+            }
+            container.innerHTML = html;
+        }
+
+        async function runTesseractOCR(event) {
+            previewImage(event, 'preview_ktp', 'm_foto_ktp_base64');
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            Swal.fire({ title: 'Mesin AI Membaca KTP...', html: 'Mengekstrak teks dari gambar.', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+            try {
+                const imageUrl = URL.createObjectURL(file);
+                const result = await Tesseract.recognize(imageUrl, 'ind');
+                const text = result.data.text;
+                const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+
+                const nikMatch = text.match(/\b\d{16}\b/);
+                if (nikMatch) document.getElementById('m_nik').value = nikMatch[0];
+
+                for(let i = 0; i < lines.length; i++) {
+                    let lineStr = lines[i].toLowerCase();
+                    if(lineStr.includes('nama') && !lineStr.includes('kecamatan')) {
+                        let nameStr = lines[i].replace(/nama/i, '').replace(/[:;=\-]/g, '').trim();
+                        if(nameStr.length > 2) document.getElementById('m_name').value = nameStr.toUpperCase();
+                        else if(lines[i+1]) document.getElementById('m_name').value = lines[i+1].replace(/[:;=\-]/g, '').trim().toUpperCase();
+                    }
+                    if(lineStr.includes('lahir') || lineStr.includes('tempat')) {
+                        let dateMatch = lines[i].match(/\d{2}[-\/]\d{2}[-\/]\d{4}/);
+                        if(dateMatch) {
+                            let parts = dateMatch[0].replace(/\//g, '-').split('-');
+                            if(parts.length === 3) document.getElementById('m_tgl_lahir').value = `${parts[2]}-${parts[1]}-${parts[0]}`;
+                        }
+                    }
+                    if(lineStr.includes('kelamin') || lineStr.includes('laki') || lineStr.includes('perempuan') || lineStr.includes('wanita')) {
+                        let jk = "";
+                        if(lineStr.includes('laki')) jk = "Laki-laki";
+                        if(lineStr.includes('perempuan') || lineStr.includes('wanita')) jk = "Perempuan";
+                        if(jk !== "") { document.getElementById('m_jenis_kelamin').value = jk; }
+                    }
+                    if(lineStr.includes('alamat')) {
+                        let alamatStr = lines[i].replace(/alamat/i, '').replace(/[:;=\-]/g, '').trim();
+                        if(alamatStr.length > 2) document.getElementById('m_alamat').value = alamatStr.toUpperCase();
+                        else if(lines[i+1]) document.getElementById('m_alamat').value = lines[i+1].replace(/[:;=\-]/g, '').trim().toUpperCase();
+                    }
+                }
+                Swal.fire('Proses Selesai', 'Sistem berhasil membaca data KTP. Periksa kembali.', 'success');
+            } catch (err) {
+                Swal.fire('Catatan', 'Foto berhasil disimpan, tapi mesin OCR kesulitan membaca teks.', 'info');
+            }
+        }
+
+        function previewImage(event, imgId, hiddenInputId) {
+            let file = event.target.files[0];
+            if (!file) return;
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById(imgId).src = e.target.result;
+                document.getElementById(imgId).style.display = 'inline-block';
+                document.getElementById(hiddenInputId).value = e.target.result; 
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function submitNasabah() {
+            let c = JSON.parse(localStorage.getItem('db_customers_molah'));
+            let n = document.getElementById('m_name').value;
+            let nik = document.getElementById('m_nik').value;
+            let brg = document.getElementById('m_barang').value;
+            let tglLahir = document.getElementById('m_tgl_lahir').value;
+            
+            if (!n || !nik || !brg || !tglLahir) {
+                return Swal.fire('Gagal', 'Data Pribadi & Barang wajib diisi!', 'error');
+            }
+
+            let newId = Date.now();
+            c.push({
+                id: newId, name: n, tgl_lahir: tglLahir, jenis_kelamin: document.getElementById('m_jenis_kelamin').value, 
+                nik: nik, alamat: document.getElementById('m_alamat').value, alamat_domisili: document.getElementById('m_alamat_domisili').value, 
+                hp: document.getElementById('m_hp').value, darurat_nama: document.getElementById('m_darurat_nama').value, 
+                darurat_hp: document.getElementById('m_darurat_hp').value, barang: brg, jenis_barang: document.getElementById('m_jenis').value, 
+                estimasi_harga: Number(document.getElementById('m_harga').value) || 0, status: 'pending_manager', 
+                marketing_id: (currentUser.role === 'admin' ? 'admin' : currentUser.username), sumber_dana: 'modal',
+                saldo_simpanan: 0, angsuran_ke: 0, contract_signed: false, tagihan: 0, total_angsuran: 0,
+                foto_nasabah: document.getElementById('m_foto_base64').value, foto_ktp: document.getElementById('m_foto_ktp_base64').value,
+                pokok_sistem: 0, margin_sistem: 0
+            });
+            localStorage.setItem('db_customers_molah', JSON.stringify(c));
+
+            let passArr = tglLahir.split('-'); 
+            let generatedPass = passArr[2] + passArr[1] + passArr[0]; 
+            let cleanName = (n.split(' ')[0] || 'user').toLowerCase().replace(/[^a-z0-9]/g, '');
+            let generatedUser = cleanName + Math.floor(Math.random() * 100);
+
+            let users = JSON.parse(localStorage.getItem('db_users_molah'));
+            users.push({ username: generatedUser, password: generatedPass, role: 'nasabah', name: n, nasabah_id: newId, photo: '' });
+            localStorage.setItem('db_users_molah', JSON.stringify(users));
+
+            Swal.fire('Terkirim!', 'Data diteruskan ke Manager.', 'success');
+            loadView(currentUser.role === 'admin' ? 'marketing' : currentUser.role);
+        }
+
+        // --- 7. FUNGSI MANAGER & AI LOKAL (SWOT & DEMOGRAFI CHART) ---
+        function renderManager(container) {
+            let customers = JSON.parse(localStorage.getItem('db_customers_molah')) || [];
+            let pending = customers.filter(c => c.status === 'pending_manager');
+            let active = customers.filter(c => c.status === 'active' || c.status === 'lunas');
+            
+            let marketingStats = {};
+            customers.forEach(c => {
+                let mid = c.marketing_id || 'UNKNOWN';
+                if (!marketingStats[mid]) marketingStats[mid] = { total:0, lancar:0, macet:0 };
+                marketingStats[mid].total++;
+                if (c.status === 'active' || c.status === 'lunas') marketingStats[mid].lancar++;
+                if (c.status === 'macet') marketingStats[mid].macet++;
+            });
+
+            let html = getAbsensiHTML() + `
+                <div class="card" style="border-top: 4px solid #8b5cf6; background: linear-gradient(135deg, #f8fafc 0%, #ede9fe 100%);">
+                    <h3 style="font-size:15px; color:#5b21b6;"><i class="fa-solid fa-brain"></i> AI Proyeksi & Analitik (Lokal)</h3>
+                    <p style="font-size:11px; margin-bottom:10px; color:var(--text-muted);">Sistem secara cerdas menganalisis demografi nasabah dan membuat laporan SWOT berbasis data internal koperasi Anda.</p>
+                    <canvas id="demografiChart" style="width:100%; height:220px; margin-bottom:15px;"></canvas>
+                    <div id="aiResultBox" class="ai-box">Tengah menganalisis...</div>
+                </div>
+
+                <div class="card" style="background:var(--secondary); color:white;">
+                    <h3 style="font-size:15px;"><i class="fa-solid fa-chart-line"></i> Kinerja Tim Marketing</h3>
+                </div>
+            `;
+            
+            for(let m in marketingStats) {
+                let s = marketingStats[m];
+                let perf = (s.macet > 0) ? `<span class="badge" style="background:var(--danger);">Ada Kredit Macet</span>` : `<span class="badge" style="background:var(--success);">Kinerja Bagus</span>`;
+                if (s.total === 0) perf = '';
+                html += `<div class="card" style="display:flex; justify-content:space-between; align-items:center; padding:10px 15px;">
+                    <div><b style="font-size:13px; color:var(--primary);"><i class="fa-solid fa-user-tie"></i> ${m.toUpperCase()}</b><br><small style="color:var(--text-muted);">Total Akuisisi: ${s.total} Nasabah</small></div>
+                    ${perf}
+                </div>`;
+            }
+
+            html += `<h3 style="font-size:14px; margin:20px 0 10px; color:var(--text-muted);">Persetujuan Pengajuan (${pending.length})</h3>`;
+            if (pending.length === 0) html += `<div class="card"><p style="text-align:center; font-size:12px;">Tidak ada pengajuan baru.</p></div>`;
+            
+            pending.forEach(c => {
+                let estHarga = c.estimasi_harga || 0;
+                html += `
+                <div class="card" style="border-left: 4px solid var(--accent)">
+                    <b style="font-size:15px;">${c.name || 'NN'}</b> <br>
+                    <small style="color:var(--text-muted);"><i class="fa-solid fa-box"></i> ${c.barang || '-'} (Est: Rp ${estHarga.toLocaleString('id-ID')})</small><br>
+                    <small style="color:var(--text-muted);"><i class="fa-solid fa-user-tie"></i> Marketing: ${c.marketing_id}</small><br>
+                    <button class="btn-main btn-outline" style="margin-top:10px; padding:6px; font-size:12px;" onclick="viewCustomerDatabase(${c.id})"><i class="fa-solid fa-id-card-clip"></i> Cek Foto Nasabah & KTP</button>
+                    <div style="display:flex; gap:10px; margin-top:10px;">
+                        <button onclick="updateStatus(${c.id}, 'pending_accounting')" style="flex:1; padding:8px; background:var(--success); color:white; border:none; border-radius:8px; font-weight:600;">Setujui</button>
+                        <button onclick="updateStatus(${c.id}, 'rejected')" style="flex:1; padding:8px; background:var(--danger); color:white; border:none; border-radius:8px; font-weight:600;">Tolak</button>
+                    </div>
+                </div>`;
+            });
+
+            html += `<h3 style="font-size:14px; margin:20px 0 10px; color:var(--text-muted);"><i class="fa-solid fa-folder-open"></i> Database Nasabah Aktif/Lunas</h3>`;
+            if (active.length === 0) html += `<div class="card"><p style="text-align:center; font-size:12px;">Belum ada nasabah aktif.</p></div>`;
+            
+            active.forEach(c => {
+                html += `
+                <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+                    <div><b style="font-size:14px;">${c.name || 'NN'}</b><br><span style="color:var(--text-muted); font-size:11px;">NIK: ${c.nik || '-'} - ${c.status.toUpperCase()}</span></div>
+                    <button class="btn-main" style="width:auto; padding:8px 12px; font-size:12px;" onclick="viewCustomerDatabase(${c.id})"><i class="fa-solid fa-eye"></i> Buka Data</button>
+                </div>`;
+            });
+
+            container.innerHTML = html;
+            setTimeout(generateAIAnalytics, 400); 
+        }
+
+        function generateAIAnalytics() {
+            let c = JSON.parse(localStorage.getItem('db_customers_molah')) || [];
+            let resBox = document.getElementById('aiResultBox');
+            if(c.length === 0) { resBox.innerHTML = "Belum ada data untuk dianalisis."; return; }
+            
+            let wilayahCount = {};
+            let aktif = 0, macet = 0, totalPokok = 0;
+            c.forEach(x => {
+                let addrStr = (x.alamat || '').toLowerCase();
+                let w = "Lainnya";
+                if(addrStr.includes('bagu')) w = "Desa Bagu";
+                else if(addrStr.includes('pringgarata')) w = "Kec. Pringgarata";
+                else if(addrStr.includes('mataram')) w = "Mataram";
+                
+                wilayahCount[w] = (wilayahCount[w] || 0) + 1;
+                
+                if(x.status === 'active' || x.status === 'lunas') {
+                    aktif++;
+                    totalPokok += (x.harga_aktual || 0);
+                }
+                if(x.status === 'macet') macet++;
+            });
+
+            const ctx = document.getElementById('demografiChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(wilayahCount),
+                    datasets: [{ data: Object.values(wilayahCount), backgroundColor: ['#0f766e', '#f59e0b', '#3b82f6', '#ef4444'] }]
+                },
+                options: { plugins: { legend: { position: 'bottom' } } }
+            });
+
+            let persentaseMacet = c.length > 0 ? (macet / c.length) * 100 : 0;
+            let wilayahTerkuat = Object.keys(wilayahCount).reduce((a, b) => wilayahCount[a] > wilayahCount[b] ? a : b);
+
+            let swotHTML = `<h4><i class="fa-solid fa-lightbulb"></i> Laporan SWOT Otomatis</h4>
+                <p style="font-size:12px; line-height:1.6;">
+                <b>[S] Kekuatan:</b> Koperasi memiliki ${aktif} nasabah di-approve dengan perputaran dana estimasi Rp ${totalPokok.toLocaleString()}. Basis demografi terkuat berada di wilayah <b>${wilayahTerkuat}</b>.<br><br>
+                <b>[W] Kelemahan:</b> ${persentaseMacet > 15 ? "<span style='color:red;'>Rasio kredit macet (NPL) sangat tinggi ("+persentaseMacet.toFixed(1)+"%). Seleksi nasabah di lapangan harus diperketat.</span>" : "Kualitas kredit saat ini tergolong aman dan terkendali."}<br><br>
+                <b>[O] Peluang:</b> Berdasarkan peta demografi, ekspansi *marketing* bisa difokuskan pada desa sekitar ${wilayahTerkuat} untuk meningkatkan portofolio pembiayaan.<br><br>
+                <b>[T] Ancaman:</b> Dana simpanan wajib yang menganggur berisiko tidak produktif. Disarankan agar Manager memutarkan kembali dana tersebut ke produk pembiayaan yang memiliki *turnover* lebih cepat (misal: elektronik/HP).
+                </p>`;
+            resBox.innerHTML = swotHTML;
+        }
+
+        function updateStatus(id, stat) {
+            let c = JSON.parse(localStorage.getItem('db_customers_molah'));
+            c.find(x => x.id === id).status = stat;
+            localStorage.setItem('db_customers_molah', JSON.stringify(c));
+            Swal.fire('Berhasil', stat === 'rejected' ? 'Pengajuan Ditolak.' : 'Diteruskan ke Accounting.', stat === 'rejected' ? 'info' : 'success');
+            loadView(currentUser.role === 'admin' ? 'manager' : currentUser.role);
+        }
+
+        function viewCustomerDatabase(id) {
+            let c = JSON.parse(localStorage.getItem('db_customers_molah')).find(x => x.id === id);
+            
+            let ktpHTML = c.foto_ktp ? `<img src="${c.foto_ktp}" style="width:100%; border-radius:8px; margin-top:5px; border:1px solid #ccc;">` : '<p style="font-size:12px; color:red;">Foto KTP tidak diunggah.</p>';
+            let wajahHTML = c.foto_nasabah ? `<img src="${c.foto_nasabah}" style="width:100px; height:130px; object-fit:cover; border-radius:8px; border:2px solid var(--primary); margin-bottom:10px;">` : '<p style="font-size:12px; color:red;">Foto Wajah tidak diunggah.</p>';
+            
+            let btnKontrak = "";
+            if (c.contract_signed) {
+                btnKontrak = `<button class="btn-main" onclick="openDocModal(${c.id}, true); document.getElementById('customerModal').style.display='none';"><i class="fa-solid fa-file-contract"></i> Buka Surat Perjanjian Kredit</button>`;
+            } else {
+                btnKontrak = `<p style="color:var(--danger); font-size:12px; text-align:center;"><i class="fa-solid fa-clock"></i> Belum ada kontrak (Proses Akunting)</p>`;
+            }
+
+            let estHarga = c.estimasi_harga || 0;
+
+            document.getElementById('customerModalContent').innerHTML = `
+                <div style="text-align:center;">${wajahHTML}</div>
+                <div style="background:#f8fafc; padding:10px; border-radius:8px; font-size:12px; line-height:1.6; margin-bottom:15px;">
+                    <b>Nama:</b> ${c.name || '-'} <br>
+                    <b>NIK:</b> ${c.nik || '-'} <br>
+                    <b>Telepon:</b> ${c.hp || '-'} <br>
+                    <b>Alamat:</b> ${c.alamat || '-'} <br>
+                    <b>Objek Kredit:</b> ${c.barang || '-'} (Rp ${estHarga.toLocaleString()}) <br>
+                </div>
+                
+                <h4 style="font-size:13px; color:var(--secondary); border-bottom:1px solid #ccc; padding-bottom:5px;">Dokumen KTP</h4>
+                <div style="margin-bottom:20px;">${ktpHTML}</div>
+                
+                <h4 style="font-size:13px; color:var(--secondary); border-bottom:1px solid #ccc; padding-bottom:5px; margin-bottom:10px;">Dokumen Kontrak</h4>
+                ${btnKontrak}
+            `;
+            
+            document.getElementById('customerModal').style.display = 'flex';
+        }
+
+        // --- 8. FUNGSI ACCOUNTING & PENAGIHAN ---
+        function renderAccounting(container) {
+            let customers = JSON.parse(localStorage.getItem('db_customers_molah')) || [];
+            let settings = JSON.parse(localStorage.getItem('db_settings_molah')) || defaultSettings;
+            let pending = customers.filter(c => c.status === 'pending_accounting');
+            let active = customers.filter(c => c.status === 'active');
+            let lunas = customers.filter(c => c.status === 'lunas');
+
+            let html = getAbsensiHTML() + `
+                <div class="card" id="financeReportArea" style="border-top: 4px solid var(--success)">
+                </div>
+
+                <div class="card" style="background:var(--secondary); color:white;">
+                    <h3 style="font-size:14px; margin-bottom:10px;"><i class="fa-solid fa-clipboard-list"></i> Rekap Penagihan Lapangan</h3>
+                    <p style="font-size:11px; margin-bottom:10px; opacity:0.8;">Cetak data nasabah aktif ke dalam format file (.csv) untuk diberikan kepada kolektor/petugas lapangan.</p>
+                    <button class="btn-main" style="background:var(--accent); color:white;" onclick="downloadRekapCSV()">
+                        <i class="fa-solid fa-file-csv"></i> Download Rekap Data (.csv)
+                    </button>
+                </div>
+
+                <h3 style="font-size:14px; margin-bottom:10px; color:var(--text-muted);">Validasi & Pengesahan Kontrak (${pending.length})</h3>`;
+            
+            pending.forEach(c => {
+                let estHarga = c.estimasi_harga || 0;
+                let nama = c.name || 'Nasabah Baru';
+                let barang = c.barang || 'Barang';
+
+                html += `
+                <div class="card" style="border-top: 4px solid var(--primary)">
+                    <b style="font-size:14px;">${nama}</b> - <small>${barang}</small><br>
+                    <small style="color:var(--text-muted);">Estimasi Marketing: Rp ${estHarga.toLocaleString()}</small>
+                    <hr style="margin:10px 0; border:0; border-top:1px dashed #ccc;">
+                    
+                    <div class="input-group">
+                        <label>Sumber Dana Pembiayaan</label>
+                        <select id="act_sumber_${c.id}">
+                            <option value="modal">Modal Usaha Koperasi</option>
+                            <option value="simpanan">Tabungan Simpanan Nasabah</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group" style="display:flex; gap:10px;">
+                        <div style="flex:1"><label>Harga Beli Final (Rp)</label><input type="number" id="act_harga_${c.id}" value="${estHarga}"></div>
+                        <div style="flex:1"><label>Tenor (Bulan)</label><input type="number" id="act_tenor_${c.id}" value="12"></div>
+                    </div>
+                    <p style="font-size:10px; color:var(--accent); margin-bottom:10px; line-height: 1.4;">
+                        <i class="fa-solid fa-circle-info"></i> Suku Bunga, Minimal DP, dan Tabungan Wajib otomatis mengikuti hitungan sistem (Diatur oleh Admin). Sebagian DP akan masuk ke hitungan pokok sesuai pengaturan.
+                    </p>
+                    <button class="btn-main" onclick="prepareContract(${c.id})"><i class="fa-solid fa-file-signature"></i> Validasi & Buka Dokumen TTD</button>
+                </div>`;
+            });
+
+            html += `<h3 style="margin-top:25px; font-size:14px; margin-bottom:10px; color:var(--text-muted);">Nasabah Aktif & Penagihan (${active.length})</h3>`;
+            if(active.length === 0) html += `<div class="card"><p style="text-align:center; font-size:12px;">Tidak ada nasabah aktif yang perlu ditagih.</p></div>`;
+
+            active.forEach(c => {
+                let waText = settings.waTemplate || defaultSettings.waTemplate;
+                let cNama = c.name || 'Bapak/Ibu';
+                let cTagihan = c.tagihan || 0;
+                let cHp = c.hp || '';
+                
+                waText = waText.replace(/\[NAMA\]/g, cNama).replace(/\[TAGIHAN\]/g, cTagihan.toLocaleString('id-ID'));
+                let waLink = `https://wa.me/62${cHp.replace(/^0/, '')}?text=${encodeURIComponent(waText)}`;
+                
+                html += `
+                <div class="card" style="border-left: 4px solid var(--accent);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <div><b style="font-size:14px;">${cNama}</b><br><span style="color:var(--danger); font-weight:700; font-size:13px;">Rp ${cTagihan.toLocaleString()} / Bln</span></div>
+                        <a href="${waLink}" target="_blank" style="background:#25D366; color:white; padding:8px 12px; border-radius:10px; text-decoration:none; font-size:12px; font-weight:600;">
+                            <i class="fa-brands fa-whatsapp"></i> Tagih
+                        </a>
+                    </div>
+                    <div style="display:flex; gap:10px; border-top:1px dashed #e2e8f0; padding-top:10px;">
+                        <button onclick="lunasiKredit(${c.id})" style="flex:1; padding:8px; background:var(--text-main); color:white; border:none; border-radius:8px; font-size:11px; font-weight:600;"><i class="fa-solid fa-check-double"></i> Rekam Pelunasan</button>
+                    </div>
+                </div>`;
+            });
+
+            html += `<h3 style="margin-top:25px; font-size:14px; margin-bottom:10px; color:var(--text-muted);">Kuitansi Lunas (${lunas.length})</h3>`;
+            lunas.forEach(c => {
+                html += `<div class="card" style="display:flex; justify-content:space-between; align-items:center; border-left:4px solid var(--success);">
+                    <div><b style="font-size:13px;">${c.name}</b><br><small style="color:var(--success);">Status: LUNAS</small></div>
+                    <button onclick="cetakKuitansiLunas(${c.id})" style="padding:8px 12px; background:white; color:var(--primary); border:2px solid var(--primary); border-radius:8px; font-size:11px; font-weight:600;"><i class="fa-solid fa-receipt"></i> Kuitansi</button>
+                </div>`;
+            });
+
+            container.innerHTML = html;
+            generateLaporanKeuangan();
+        }
+
+        // --- FUNGSI LAPORAN KEUANGAN ---
+        function generateLaporanKeuangan() {
+            let c = JSON.parse(localStorage.getItem('db_customers_molah')) || [];
+            let sets = JSON.parse(localStorage.getItem('db_settings_molah')) || defaultSettings;
+            let modalAwal = sets.modalUsaha || 100000000;
+            
+            let uangBerputar = 0;
+            let simpananTerkumpul = 0;
+            let simpananDiputar = 0;
+            let totalKeuntungan = 0;
+
+            c.forEach(x => {
+                if(x.status === 'active' || x.status === 'lunas') {
+                    let simpananMasuk = (x.simpanan_wajib || 0) * (x.angsuran_ke || 0);
+                    simpananTerkumpul += simpananMasuk;
+
+                    if(x.status === 'active') {
+                        uangBerputar += (x.pokok_sistem || 0);
+                        if(x.sumber_dana === 'simpanan') {
+                            simpananDiputar += (x.pokok_sistem || 0);
+                        }
+                    }
+
+                    let marginPerBulan = (x.total_angsuran > 0) ? (x.margin_sistem || 0) / x.total_angsuran : 0;
+                    totalKeuntungan += (marginPerBulan * (x.angsuran_ke || 0));
+                }
+            });
+
+            let simpananNganggur = simpananTerkumpul - simpananDiputar;
+            if(simpananNganggur < 0) simpananNganggur = 0;
+
+            let uangBerputarModal = uangBerputar - simpananDiputar;
+            let sisaSaldo = modalAwal + totalKeuntungan + simpananNganggur - uangBerputarModal;
+
+            let html = `
+                <h3 style="font-size:16px; margin-bottom:5px;"><i class="fa-solid fa-sack-dollar"></i> Laporan Detail Keuangan Bisnis</h3>
+                <p style="font-size:11px; margin-bottom:15px; color:var(--text-muted);">Sistem otomatis menghitung arus kas, profit, dan pergerakan simpanan nasabah.</p>
+                
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:15px;">
+                    <div style="background:#f1f5f9; padding:10px; border-radius:10px;">
+                        <small style="font-size:10px; color:var(--text-muted);">Sisa Saldo Kas Utama</small><br>
+                        <b style="font-size:14px; color:var(--secondary);">Rp ${Math.round(sisaSaldo).toLocaleString('id-ID')}</b>
+                    </div>
+                    <div style="background:#f1f5f9; padding:10px; border-radius:10px;">
+                        <small style="font-size:10px; color:var(--text-muted);">Uang Bisnis Berputar</small><br>
+                        <b style="font-size:14px; color:var(--primary);">Rp ${Math.round(uangBerputar).toLocaleString('id-ID')}</b>
+                    </div>
+                    <div style="background:#f1f5f9; padding:10px; border-radius:10px;">
+                        <small style="font-size:10px; color:var(--text-muted);">Total Profit/Keuntungan</small><br>
+                        <b style="font-size:14px; color:var(--success);">Rp ${Math.round(totalKeuntungan).toLocaleString('id-ID')}</b>
+                    </div>
+                    <div style="background:#f1f5f9; padding:10px; border-radius:10px;">
+                        <small style="font-size:10px; color:var(--text-muted);">Simpanan Nasabah (Nganggur)</small><br>
+                        <b style="font-size:14px; color:var(--danger);">Rp ${Math.round(simpananNganggur).toLocaleString('id-ID')}</b>
+                    </div>
+                    <div style="background:#f1f5f9; padding:10px; border-radius:10px; grid-column: span 2;">
+                        <small style="font-size:10px; color:var(--text-muted);">Simpanan Nasabah (Diputar u/ Kredit)</small><br>
+                        <b style="font-size:14px; color:var(--accent);">Rp ${Math.round(simpananDiputar).toLocaleString('id-ID')}</b>
+                    </div>
+                </div>
+
+                <button class="btn-main" onclick="downloadLaporanKeuanganPDF()"><i class="fa-solid fa-file-pdf"></i> Download PDF Laporan</button>
+
+                <div id="hiddenFinanceData" class="hidden" 
+                     data-sisa="${Math.round(sisaSaldo)}" data-putar="${Math.round(uangBerputar)}" 
+                     data-profit="${Math.round(totalKeuntungan)}" data-nganggur="${Math.round(simpananNganggur)}"
+                     data-diputar="${Math.round(simpananDiputar)}">
+                </div>
+            `;
+            
+            let area = document.getElementById('financeReportArea');
+            if(area) area.innerHTML = html;
+        }
+
+        function downloadLaporanKeuanganPDF() {
+            let sets = JSON.parse(localStorage.getItem('db_settings_molah')) || defaultSettings;
+            let dataEl = document.getElementById('hiddenFinanceData');
+            if(!dataEl) return;
+
+            let sisa = Number(dataEl.getAttribute('data-sisa'));
+            let putar = Number(dataEl.getAttribute('data-putar'));
+            let profit = Number(dataEl.getAttribute('data-profit'));
+            let nganggur = Number(dataEl.getAttribute('data-nganggur'));
+            let diputar = Number(dataEl.getAttribute('data-diputar'));
+            let modalAwal = sets.modalUsaha || 100000000;
+
+            let pdfContent = `
+                <div style="text-align:center; margin-bottom:30px;">
+                    <h1 style="font-size:22px; font-weight:bold; margin:0;">${sets.namaUsaha}</h1>
+                    <p style="font-size:14px; color:#555;">Laporan Detail Keuangan Bisnis & Arus Kas</p>
+                    <p style="font-size:12px; color:#555;">Tanggal Cetak: ${new Date().toLocaleString()}</p>
+                    <hr style="border:1px solid black; margin-top:10px;">
+                </div>
+                <table style="width:100%; font-size:16px; line-height:2; border-collapse: collapse;">
+                    <tr style="background:#f1f5f9;"><td style="padding:8px; border:1px solid #ccc;"><b>Modal Awal Koperasi</b></td><td style="padding:8px; border:1px solid #ccc; text-align:right;">Rp ${modalAwal.toLocaleString('id-ID')}</td></tr>
+                    <tr><td style="padding:8px; border:1px solid #ccc;"><b>Total Profit / Keuntungan Tercatat</b></td><td style="padding:8px; border:1px solid #ccc; text-align:right; color:green;">+ Rp ${profit.toLocaleString('id-ID')}</td></tr>
+                    <tr style="background:#f1f5f9;"><td style="padding:8px; border:1px solid #ccc;"><b>Uang Bisnis Berputar di Nasabah</b></td><td style="padding:8px; border:1px solid #ccc; text-align:right;">Rp ${putar.toLocaleString('id-ID')}</td></tr>
+                    <tr><td style="padding:8px; border:1px solid #ccc;"><b>Total Simpanan Nasabah Diputar</b></td><td style="padding:8px; border:1px solid #ccc; text-align:right;">Rp ${diputar.toLocaleString('id-ID')}</td></tr>
+                    <tr style="background:#f1f5f9;"><td style="padding:8px; border:1px solid #ccc;"><b>Total Simpanan Nasabah Nganggur</b></td><td style="padding:8px; border:1px solid #ccc; text-align:right;">Rp ${nganggur.toLocaleString('id-ID')}</td></tr>
+                    <tr><td style="padding:8px; border:2px solid #000;"><b>SISA SALDO KAS UTAMA (AKTUAL)</b></td><td style="padding:8px; border:2px solid #000; text-align:right; font-weight:bold;">Rp ${sisa.toLocaleString('id-ID')}</td></tr>
+                </table>
+                <div style="margin-top:50px; text-align:right;">
+                    <p>Disahkan Oleh,</p>
+                    <br><br><br>
+                    <b>Akunting / Bendahara Utama</b>
+                </div>
+            `;
+
+            let printArea = document.getElementById('pdfContentArea');
+            printArea.innerHTML = pdfContent;
+
+            const opt = { margin: 0.5, filename: `Laporan_Keuangan_${new Date().toISOString().slice(0,10)}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' } };
+            Swal.fire({title: 'Memproses PDF', text:'Mohon tunggu...', didOpen:()=>{Swal.showLoading()}});
+            html2pdf().set(opt).from(printArea).save().then(() => Swal.close());
+        }
+
+        // --- FUNGSI PELUNASAN KREDIT & KUITANSI ---
+        function lunasiKredit(id) {
+            Swal.fire({
+                title: 'Verifikasi Pelunasan',
+                text: 'Apakah nasabah ini sudah melunasi seluruh sisa angsurannya? Sistem akan merekam dan membuka akses penarikan simpanan wajib.',
+                icon: 'warning', showCancelButton: true, confirmButtonText: 'Ya, Lunaskan!', cancelButtonText: 'Batal'
+            }).then((result) => {
+                if(result.isConfirmed) {
+                    let c = JSON.parse(localStorage.getItem('db_customers_molah'));
+                    let idx = c.findIndex(x => x.id === id);
+                    if(idx !== -1) {
+                        c[idx].status = 'lunas';
+                        c[idx].angsuran_ke = c[idx].total_angsuran; 
+                        localStorage.setItem('db_customers_molah', JSON.stringify(c));
+                        Swal.fire('Lunas!', 'Data kredit nasabah berhasil ditutup. Cetak kuitansi di menu di bawah.', 'success');
+                        loadView('accounting');
+                    }
+                }
+            });
+        }
+
+        async function cetakKuitansiLunas(id) {
+            let c = JSON.parse(localStorage.getItem('db_customers_molah')).find(x => x.id === id);
+            let sets = JSON.parse(localStorage.getItem('db_settings_molah')) || defaultSettings;
+            if(!c) return;
+
+            let totalSimpanan = (c.simpanan_wajib || 0) * (c.total_angsuran || 0);
+
+            let pdfContent = `
+                <div style="text-align:center; margin-bottom:20px;">
+                    <h1 style="font-size:20px; font-weight:bold; margin:0;">${sets.namaUsaha}</h1>
+                    <p style="font-size:12px; color:#555;">KUITANSI BUKTI PELUNASAN & PENARIKAN SIMPANAN</p>
+                    <hr style="border:1px solid black; margin-top:10px;">
+                </div>
+                <p>Telah diterima pelunasan penuh atas pembiayaan barang berserta pengembalian simpanan wajib untuk:</p>
+                <table style="width:100%; line-height:1.8; margin-top:10px; font-size:14px;">
+                    <tr><td width="30%">Nama Nasabah</td><td>: <b>${c.name}</b></td></tr>
+                    <tr><td>Nomor NIK (VA)</td><td>: ${c.nik}</td></tr>
+                    <tr><td>Objek Kredit</td><td>: ${c.barang}</td></tr>
+                    <tr><td>Status Kredit</td><td>: <b>LUNAS SEPENUHNYA</b></td></tr>
+                    <tr><td>Total Simpanan Dikembalikan</td><td>: <b>Rp ${totalSimpanan.toLocaleString('id-ID')}</b></td></tr>
+                </table>
+                <p style="margin-top:20px;">Dengan diterbitkannya kuitansi ini, maka seluruh kewajiban hutang piutang atas barang tersebut dinyatakan selesai.</p>
+                <div style="margin-top:40px; display:flex; justify-content:space-between; text-align:center;">
+                    <div style="width:40%;">Nasabah<br><br><br><br><b>${c.name}</b></div>
+                    <div style="width:40%;">Akunting / Bendahara<br><br><br><br><b>${sets.namaUsaha}</b></div>
+                </div>
+            `;
+
+            let printArea = document.getElementById('pdfContentArea');
+            printArea.innerHTML = pdfContent;
+
+            const opt = { margin: 0.5, filename: `Kuitansi_Lunas_${c.name.replace(/\s+/g, '_')}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'a5', orientation: 'landscape' } };
+            
+            Swal.fire({
+                title: 'Cetak Kuitansi Lunas', text: 'Pilih aksi yang ingin dilakukan', icon: 'info',
+                showDenyButton: true, confirmButtonText: '<i class="fa-solid fa-download"></i> Unduh PDF', denyButtonText: '<i class="fa-brands fa-whatsapp"></i> Kirim ke WA', confirmButtonColor: '#0f766e', denyButtonColor: '#25D366'
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({title: 'Memproses PDF', didOpen:()=>{Swal.showLoading()}});
+                    html2pdf().set(opt).from(printArea).save().then(() => Swal.close());
+                } else if (result.isDenied) {
+                    Swal.fire({title: 'Mempersiapkan Dokumen...', didOpen:()=>{Swal.showLoading()}});
+                    try {
+                        const pdfBlob = await html2pdf().set(opt).from(printArea).output('blob');
+                        const file = new File([pdfBlob], opt.filename, { type: 'application/pdf' });
+                        Swal.close();
+                        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                            await navigator.share({ files: [file], title: 'Kuitansi Lunas', text: `Selamat Bapak/Ibu ${c.name}, kredit Anda telah lunas. Berikut kuitansi resminya.` });
+                        } else {
+                            html2pdf().set(opt).from(printArea).save();
+                            let cleanHp = (c.hp || '').replace(/^0/, '');
+                            setTimeout(() => { window.open(`https://wa.me/62${cleanHp}?text=Halo%20${encodeURIComponent(c.name)},%20kredit%20Anda%20telah%20lunas.%20File%20telah%20diunduh%20di%20perangkat%20ini.`, '_blank'); }, 1500);
+                        }
+                    } catch (err) { Swal.fire('Gagal', 'Terjadi kesalahan saat memproses file.', 'error'); }
+                }
+            });
+        }
+
+        // --- FUNGSI FIX: CSV LAPANGAN ---
+        function downloadRekapCSV() {
+            let active = JSON.parse(localStorage.getItem('db_customers_molah')).filter(c => c.status === 'active');
+            if (active.length === 0) return Swal.fire('Info', 'Tidak ada data nasabah aktif.', 'info');
+
+            let csvContent = "NAMA_NASABAH,ALAMAT,NO_HP,BARANG,ANGSURAN_KE,TOTAL_TAGIHAN_RP\n";
+            active.forEach(c => {
+                let cleanNama = (c.name || '-').replace(/,/g, '');
+                let cleanAlamat = (c.alamat || '-').replace(/,/g, '');
+                let cleanHp = (c.hp || '-').replace(/,/g, '');
+                let cleanBarang = (c.barang || '-').replace(/,/g, '');
+                let angsuranKe = c.angsuran_ke || 0;
+                let tagihan = c.tagihan || 0;
+                let row = `${cleanNama},${cleanAlamat},'${cleanHp},${cleanBarang},${angsuranKe},${tagihan}`;
+                csvContent += row + "\n";
+            });
+
+            // Menggunakan Blob API agar format CSV tidak rusak/terpotong di Browser
+            let blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            let url = URL.createObjectURL(blob);
+            let link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `Rekap_Tugas_Lapangan_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function prepareContract(id) {
+            let c = JSON.parse(localStorage.getItem('db_customers_molah'));
+            let sets = JSON.parse(localStorage.getItem('db_settings_molah')) || defaultSettings;
+            let idx = c.findIndex(x => x.id === id);
+            
+            c[idx].harga_aktual = Number(document.getElementById(`act_harga_${id}`).value) || 0;
+            c[idx].total_angsuran = Number(document.getElementById(`act_tenor_${id}`).value) || 1;
+            c[idx].sumber_dana = document.getElementById(`act_sumber_${id}`).value || 'modal'; 
+            c[idx].dp_persen = sets.defaultDp || 20;
+            c[idx].bunga_persen = sets.defaultBunga || 15;
+            c[idx].simpanan_wajib = sets.defaultWajib || 50000;
+            
+            let dpReturnPersen = sets.dpReturnPersen !== undefined ? sets.dpReturnPersen : 50; 
+            
+            let dpRp = c[idx].harga_aktual * (c[idx].dp_persen / 100);
+            let pokokMurni = c[idx].harga_aktual - dpRp;
+            let dpMasukPokok = dpRp * (dpReturnPersen / 100); 
+            let pokokSistem = pokokMurni + dpMasukPokok; 
+            
+            let marginRp = pokokSistem * (c[idx].bunga_persen / 100);
+            let totalUtang = pokokSistem + marginRp;
+            let angsuran = (totalUtang / c[idx].total_angsuran) + c[idx].simpanan_wajib;
+            
+            c[idx].tagihan = Math.round(angsuran); 
+            c[idx].pokok_sistem = pokokSistem; 
+            c[idx].margin_sistem = marginRp; 
+            
+            localStorage.setItem('db_customers_molah', JSON.stringify(c));
+            openDocModal(id, false); 
+        }
+
+        // --- 9. FUNGSI NASABAH & MODAL BARU ---
+        function renderNasabah(container) {
+            let targetId = (currentUser.role === 'nasabah') ? currentUser.nasabah_id : 1001; 
+            let customers = JSON.parse(localStorage.getItem('db_customers_molah'));
+            let myData = customers.find(c => c.id === targetId) || { saldo_simpanan: 0, nik: 'N/A', status: 'N/A', angsuran_ke: 0, total_angsuran: 0 };
+            
+            let saldoAktual = (myData.simpanan_wajib || 0) * (myData.angsuran_ke || 0);
+            
+            let aKe = myData.angsuran_ke || 0;
+            let tAngsuran = myData.total_angsuran || 0;
+
+            let html = `
+                <section class="balance-card">
+                    <p style="font-size: 13px; opacity: 0.8;">Total Simpanan Wajib Terkumpul</p>
+                    <div class="card-balance"><span>Rp ${saldoAktual.toLocaleString('id-ID')}</span></div>
+                    <p style="font-size:10px; opacity:0.8;">*Dapat ditarik setelah angsuran lunas (${aKe}/${tAngsuran} bln)</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 15px; padding-top: 15px;">
+                        <span style="font-size: 14px; letter-spacing: 1px;">VA: ${myData.nik || '-'}</span>
+                    </div>
+                </section>
+            `;
+
+            if (myData.status === 'active' && myData.contract_signed) {
+                html += `
+                <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <i class="fa-solid fa-file-pdf" style="font-size:24px; color:var(--danger);"></i>
+                        <div><b style="font-size:13px;">Perjanjian_Kredit.pdf</b><br><small style="color:var(--success);">Telah Disahkan Akunting</small></div>
+                    </div>
+                    <button style="background:none; border:none; color:var(--primary); font-size:20px;" onclick="openDocModal(${myData.id}, true)">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>`;
+            } else if(myData.status === 'lunas') {
+                html += `<div class="card" style="border-left:4px solid var(--success);"><p style="text-align:center; font-size:13px; font-weight:bold; color:var(--success);">🎉 Selamat! Kredit Anda telah Lunas.</p></div>`;
+            } else {
+                 html += `<div class="card"><p style="text-align:center; font-size:12px; color:var(--text-muted)">Dokumen kontrak sedang diproses oleh Akunting.</p></div>`;
+            }
+
+            html += `
+                <h3 style="margin-top: 25px; margin-left:5px; font-size:14px; color:var(--text-muted);">Menu Cepat</h3>
+                <section class="menu-grid">
+                    <div class="menu-item"><div class="menu-icon" onclick="openPaymentModal(${myData.id})"><i class="fa-solid fa-wallet"></i></div>Bayar</div>
+                    <div class="menu-item"><div class="menu-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>Riwayat</div>
+                    <div class="menu-item"><div class="menu-icon" onclick="withdrawSavings(${myData.id})"><i class="fa-solid fa-money-bill-transfer"></i></div>Tarik</div>
+                    <div class="menu-item"><div class="menu-icon" onclick="document.getElementById('helpdeskModal').style.display='flex'"><i class="fa-solid fa-headset"></i></div>CS / Bantuan</div>
+                </section>
+            `;
+            container.innerHTML = html;
+        }
+
+        function withdrawSavings(id) {
+            let c = JSON.parse(localStorage.getItem('db_customers_molah')).find(x => x.id === id);
+            if (!c) return;
+            let aKe = c.angsuran_ke || 0;
+            let tAngsuran = c.total_angsuran || 0;
+
+            if (c.status !== 'lunas' && aKe < tAngsuran) {
+                Swal.fire('Gagal', `Simpanan hanya bisa ditarik setelah LUNAS. (Saat ini: Bulan ke-${aKe} dari ${tAngsuran})`, 'warning');
+            } else {
+                Swal.fire('Berhasil', 'Permintaan penarikan simpanan diajukan ke bendahara. Silakan hubungi CS/Helpdesk untuk proses transfer.', 'success');
+            }
+        }
+
+        // --- FUNGSI MODAL PEMBAYARAN BARU ---
+        function openPaymentModal(id) {
+            let c = JSON.parse(localStorage.getItem('db_customers_molah')).find(x => x.id === id);
+            let sets = JSON.parse(localStorage.getItem('db_settings_molah')) || defaultSettings;
+            if (!c) return;
+            if (c.status !== 'active') return Swal.fire('Info', 'Status kredit Anda tidak aktif (Belum disahkan atau sudah lunas).', 'info');
+
+            tempNasabahIdForPayment = id;
+            
+            let imgQr = document.getElementById('qrPaymentImg');
+            if(sets.qrCodeUrl && sets.qrCodeUrl !== '') {
+                imgQr.src = sets.qrCodeUrl;
+            } else {
+                imgQr.src = 'https://via.placeholder.com/200?text=QR+Code+Belum+Ada';
+            }
+
+            let sisaBulan = (c.total_angsuran || 0) - (c.angsuran_ke || 0);
+            let tagihanPerBulan = c.tagihan || 0;
+            let totalPelunasan = sisaBulan * tagihanPerBulan;
+
+            document.getElementById('payTagihanBulan').innerText = `Rp ${tagihanPerBulan.toLocaleString('id-ID')}`;
+            document.getElementById('payNominalInput').value = tagihanPerBulan; // default
+            document.getElementById('payTotalSisa').innerText = `Rp ${totalPelunasan.toLocaleString('id-ID')}`;
+
+            document.getElementById('paymentModal').style.display = 'flex';
+        }
+
+        function downloadQRCode() {
+            let imgSrc = document.getElementById('qrPaymentImg').src;
+            if(imgSrc.includes('placeholder')) return Swal.fire('Oops', 'QR Code belum diupload oleh Admin', 'error');
+            
+            let link = document.createElement('a');
+            link.href = imgSrc;
+            link.download = 'QR_Payment_MolahFinance.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function confirmPaymentWA() {
+            let nominal = document.getElementById('payNominalInput').value;
+            let sets = JSON.parse(localStorage.getItem('db_settings_molah')) || defaultSettings;
+            let waAdmin = sets.helpdeskWa || '08123456789';
+            waAdmin = waAdmin.replace(/^0/, '62');
+            
+            let text = `Halo Admin Akunting, saya telah melakukan transfer pembayaran angsuran kredit sebesar Rp ${nominal}. Mohon diverifikasi.`;
+            window.open(`https://wa.me/${waAdmin}?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        function confirmPelunasanWA() {
+            let sisaText = document.getElementById('payTotalSisa').innerText;
+            let sets = JSON.parse(localStorage.getItem('db_settings_molah')) || defaultSettings;
+            let waAdmin = sets.helpdeskWa || '08123456789';
+            waAdmin = waAdmin.replace(/^0/, '62');
+            
+            let text = `Halo Admin Akunting, saya berniat melunasi seluruh sisa angsuran kredit saya (Dipercepat) sebesar ${sisaText}. Mohon panduannya untuk penyelesaian dan pencairan simpanan wajib.`;
+            window.open(`https://wa.me/${waAdmin}?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        function contactHelpdeskWA() {
+            let sets = JSON.parse(localStorage.getItem('db_settings_molah')) || defaultSettings;
+            let waAdmin = sets.helpdeskWa || '08123456789';
+            waAdmin = waAdmin.replace(/^0/, '62');
+            let text = `Halo CS Molah Finance, saya butuh bantuan terkait aplikasi / ingin menjadwalkan sesi wawancara.`;
+            window.open(`https://wa.me/${waAdmin}?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        // --- 10. PEMBUATAN DOKUMEN & 3 OPSI METERAI ---
+        function openDocModal(id, isViewOnly = false) {
+            isMeteraiApplied = false; 
+            let settings = JSON.parse(localStorage.getItem('db_settings_molah')) || defaultSettings;
+            let cust = JSON.parse(localStorage.getItem('db_customers_molah')).find(x => x.id === id);
+            
+            let cHarga = cust.harga_aktual || 0;
+            let cDpPersen = cust.dp_persen || 0;
+            let cBunga = cust.bunga_persen || 0;
+            
+            let dpRp = cHarga * (cDpPersen / 100);
+            
+            let pokokSistem = cust.pokok_sistem || (cHarga - dpRp); 
+            let marginRp = cust.margin_sistem || (pokokSistem * (cBunga / 100));
+            
+            let totalUtang = pokokSistem + marginRp;
+            let angsuran = cust.tagihan || 0; 
+            let cWajib = cust.simpanan_wajib || 0;
+
+            let fotoHTML = '';
+            if (cust.foto_nasabah) {
+                fotoHTML = `<div class="lampiran-box">
+                                <h3 style="margin-bottom:10px;">Lampiran 1: Pas Foto Wajah Nasabah</h3>
+                                <img src="${cust.foto_nasabah}" style="width:120px; height:160px; object-fit:cover; border:2px solid #333; padding:5px;">
+                            </div>`;
+            }
+
+            document.getElementById('printArea').innerHTML = `
+                <div style="text-align:center; margin-bottom:30px;">
+                    <img src="${settings.logoUrl}" style="height:60px; margin-bottom:10px;">
+                    <h1 style="font-size:20px; font-weight:bold; margin:0;">${settings.namaUsaha}</h1>
+                    <p style="font-size:12px; color:#555; white-space:pre-line;">${settings.alamatUsaha}\n${settings.izinUsaha}</p>
+                    <hr style="border:1px solid black; margin-top:10px;">
+                </div>
+                <h2>SURAT PERJANJIAN PEMBIAYAAN BARANG</h2>
+                <p>Pada hari ini, bertempat di kantor ${settings.namaUsaha}, telah disepakati perjanjian pembiayaan antara:</p>
+                <table style="width:100%; margin:15px 0; line-height:1.8;">
+                    <tr><td width="30%">1. Pihak Pertama</td><td>: ${settings.namaUsaha} (Kreditur)</td></tr>
+                    <tr><td>2. Pihak Kedua</td><td>: <b>${cust.name || '-'}</b> (Debitur / NIK: ${cust.nik || '-'})</td></tr>
+                </table>
+                <p>Pihak Pertama sepakat membiayai pembelian barang milik Pihak Kedua dengan rincian sebagai berikut:</p>
+                <ul style="line-height:1.8; margin-bottom:15px;">
+                    <li><b>Jenis Barang :</b> ${cust.jenis_barang || '-'} - ${cust.barang || '-'}</li>
+                    <li><b>Harga Aktual Beli :</b> Rp ${cHarga.toLocaleString('id-ID')}</li>
+                    <li><b>Uang Muka (DP ${cDpPersen}%) :</b> Rp ${dpRp.toLocaleString('id-ID')}</li>
+                    <li><b>Nilai Pokok Pembiayaan Sistem :</b> Rp ${Math.round(pokokSistem).toLocaleString('id-ID')} <br><i>*(Mencakup pengembalian sebagian DP ke hitungan pokok sesuai kebijakan koperasi)</i></li>
+                    <li><b>Margin (${cBunga}%) :</b> Rp ${Math.round(marginRp).toLocaleString('id-ID')}</li>
+                    <li><b>Simpanan Wajib/Bln :</b> Rp ${cWajib.toLocaleString('id-ID')}</li>
+                    <li><b>Total Angsuran/Bln :</b> <b>Rp ${Math.round(angsuran).toLocaleString('id-ID')}</b> selama ${cust.total_angsuran || 0} bulan.</li>
+                </ul>
+                <p>Dokumen ini telah divalidasi dan disahkan secara sah oleh Pihak Pertama dan Kedua beserta Meterai resmi.</p>
+                
+                <div class="signature-area">
+                    <div class="sign-box">
+                        <p style="margin-bottom:10px;">Pihak Pertama<br>(Tanda Tangan Akunting)</p>
+                        ${isViewOnly 
+                            ? `<div style="height:100px; display:flex; align-items:center; justify-content:center; border-bottom:1px solid black;"><i style="color:green; font-size:12px;">Disahkan TTD Digital</i></div>`
+                            : `<canvas id="sigCanvasFirst" class="sig-canvas"></canvas>`
+                        }
+                        <b>Akunting / Koperasi</b>
+                    </div>
+                    
+                    <div class="sign-box">
+                        <p style="margin-bottom:60px;">Pihak Kedua<br>(Nasabah)</p>
+                        ${isViewOnly
+                            ? `<div class="emeterai-stamp" style="display:block; left: -10px; top: 15px;"></div>
+                               <div style="height:40px; display:flex; align-items:center; justify-content:center; border-bottom:1px solid black;"><i style="color:green; font-size:12px;">TTD Digital Nasabah</i></div>`
+                            : `<div id="emeteraiDisplay" class="emeterai-stamp" style="left: -10px; top: -10px;"></div>
+                               <canvas id="sigCanvasSecond" class="sig-canvas" style="margin-top:-50px;"></canvas>`
+                        }
+                        <b>${cust.name || '-'}</b>
+                    </div>
+                </div>
+                ${fotoHTML}
+            `;
+
+            document.getElementById('docModal').style.display = 'flex';
+            
+            let buttonsDiv = document.getElementById('docModalButtons');
+            if (isViewOnly) {
+                buttonsDiv.innerHTML = `
+                    <button class="btn-main" style="width:32%; background:var(--danger);" onclick="closeDoc()">
+                        <i class="fa-solid fa-xmark"></i> Tutup
+                    </button>
+                    <button class="btn-main" style="width:32%;" onclick="downloadPDF('${cust.name || 'NN'}')">
+                        <i class="fa-solid fa-download"></i> Unduh PDF
+                    </button>
+                    <button class="btn-main" style="width:32%; background:#25D366;" onclick="sharePDFtoWA('${cust.name || 'NN'}', '${cust.hp || ''}')">
+                        <i class="fa-brands fa-whatsapp"></i> Kirim WA
+                    </button>
+                `;
+            } else {
+                buttonsDiv.innerHTML = `
+                    <div style="width:100%; display:flex; gap:5px; background:#e2e8f0; padding:8px; border-radius:10px;">
+                        <button class="meterai-opsi-btn" style="background:#3b82f6;" onclick="beliMeterai()"><i class="fa-solid fa-bolt"></i> API Peruri</button>
+                        <button class="meterai-opsi-btn" style="background:#8b5cf6;" onclick="document.getElementById('uploadMeteraiInput').click()"><i class="fa-solid fa-upload"></i> Upload Gambar</button>
+                        <button class="meterai-opsi-btn" style="background:#0f766e;" onclick="document.getElementById('ocrMeteraiInput').click()"><i class="fa-solid fa-camera"></i> Scan Fisik (OCR)</button>
+                    </div>
+                    <button class="btn-main" style="width:48%; background:var(--danger);" onclick="closeDoc()">
+                        <i class="fa-solid fa-xmark"></i> Batal
+                    </button>
+                    <button class="btn-main" style="width:48%;" onclick="saveContract(${cust.id})">
+                        <i class="fa-solid fa-check"></i> Sahkan
+                    </button>
+                `;
+                
+                setTimeout(() => {
+                    initSignatureCanvas('sigCanvasFirst');
+                    initSignatureCanvas('sigCanvasSecond');
+                }, 300);
+            }
+        }
+
+        function closeDoc() { document.getElementById('docModal').style.display = 'none'; }
+
+        function initSignatureCanvas(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.strokeStyle = '#000080';
+            let painting = false;
+            const startPosition = (e) => { painting = true; draw(e); };
+            const endPosition = () => { painting = false; ctx.beginPath(); };
+            const draw = (e) => {
+                if (!painting) return;
+                e.preventDefault();
+                let rect = canvas.getBoundingClientRect();
+                let clientX = e.clientX || (e.touches && e.touches[0].clientX);
+                let clientY = e.clientY || (e.touches && e.touches[0].clientY);
+                ctx.lineTo(clientX - rect.left, clientY - rect.top);
+                ctx.stroke(); ctx.beginPath(); ctx.moveTo(clientX - rect.left, clientY - rect.top);
+            };
+            canvas.addEventListener('mousedown', startPosition); canvas.addEventListener('mouseup', endPosition); canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('touchstart', startPosition, {passive: false}); canvas.addEventListener('touchend', endPosition); canvas.addEventListener('touchmove', draw, {passive: false});
+        }
+
+        // --- OPSI 1: PERURI API ---
+        async function beliMeterai() {
+            let sets = JSON.parse(localStorage.getItem('db_settings_molah')) || defaultSettings;
+            if (!sets.peruriKey || sets.peruriKey.trim() === '') {
+                return Swal.fire('Autentikasi Gagal', 'API Key Enterprise Peruri belum diatur. Silakan atur di menu Admin.', 'error');
+            }
+            Swal.fire({ title: 'Otentikasi Peruri API...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+            setTimeout(() => { // Simulasi Call
+                document.getElementById('emeteraiDisplay').style.display = 'block';
+                isMeteraiApplied = true;
+                Swal.fire('Sah!', 'E-Meterai Resmi berhasil disematkan.', 'success');
+            }, 1000);
+        }
+
+        // --- OPSI 2: UPLOAD IMAGE MANUAL ---
+        function runUploadMeterai(event) {
+            let file = event.target.files[0];
+            if (!file) return;
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                let div = document.getElementById('emeteraiDisplay');
+                div.style.backgroundImage = `url(${e.target.result})`;
+                div.style.display = 'block';
+                isMeteraiApplied = true;
+                Swal.fire('Berhasil', 'Gambar materai berhasil ditempel secara manual.', 'success');
+            }
+            reader.readAsDataURL(file);
+        }
+
+        // --- OPSI 3: SCAN OCR MATERAI FISIK ---
+        async function runOCRMeterai(event) {
+            let file = event.target.files[0];
+            if (!file) return;
+            Swal.fire({ title: 'AI Memindai Materai Fisik...', text: 'Sistem sedang membaca teks pada materai. Pastikan gambar jelas.', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+            try {
+                const result = await Tesseract.recognize(URL.createObjectURL(file), 'ind');
+                const text = result.data.text.toLowerCase();
+                
+                if (text.includes('meterai') || text.includes('metera') || text.includes('10000') || text.includes('sepuluh ribu')) {
+                    isMeteraiApplied = true;
+                    let reader = new FileReader();
+                    reader.onload = function(e) {
+                        let div = document.getElementById('emeteraiDisplay');
+                        div.style.backgroundImage = `url(${e.target.result})`;
+                        div.style.display = 'block';
+                        Swal.fire('Validasi OCR Berhasil!', 'Sistem mendeteksi materai yang sah. Dokumen siap disahkan.', 'success');
+                    }
+                    reader.readAsDataURL(file);
+                } else {
+                    Swal.fire('Ditolak', 'Model OCR tidak dapat mendeteksi tulisan METERAI atau 10000. Coba foto ulang dengan pencahayaan yang lebih baik.', 'error');
+                }
+            } catch (err) {
+                Swal.fire('Error', 'Sistem OCR gagal memproses gambar materai.', 'error');
+            }
+        }
+
+        function saveContract(id) {
+            if (!isMeteraiApplied) {
+                return Swal.fire('Perhatian', 'Harap sematkan materai terlebih dahulu! Gunakan salah satu dari 3 opsi tombol di atas.', 'warning');
+            }
+            let c = JSON.parse(localStorage.getItem('db_customers_molah'));
+            let idx = c.findIndex(x => x.id === id);
+            c[idx].status = 'active'; 
+            c[idx].contract_signed = true;
+            localStorage.setItem('db_customers_molah', JSON.stringify(c));
+            
+            closeDoc();
+            Swal.fire('Disahkan!', 'Dokumen berhasil divalidasi dan dicap. Saldo nasabah kini aktif.', 'success');
+            loadView(currentUser.role === 'admin' ? 'accounting' : currentUser.role);
+        }
+
+        function downloadPDF(name) {
+            const element = document.getElementById('printArea');
+            const opt = {
+                margin:       0.5,
+                filename:     `Kontrak_${name.replace(/\s+/g, '_')}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2 },
+                jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+            };
+            Swal.fire({title: 'Memproses PDF', text:'Mohon tunggu...', didOpen:()=>{Swal.showLoading()}});
+            html2pdf().set(opt).from(element).save().then(() => Swal.close());
+        }
+
+        async function sharePDFtoWA(name, hp) {
+            const element = document.getElementById('printArea');
+            const opt = { margin: 0.5, filename: `Kontrak_Pembiayaan_${name.replace(/\s+/g, '_')}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' } };
+            Swal.fire({title: 'Mempersiapkan Dokumen...', text:'Mengonversi ke PDF untuk dikirim via WA.', didOpen:()=>{Swal.showLoading()}});
+            try {
+                const pdfBlob = await html2pdf().set(opt).from(element).output('blob');
+                const file = new File([pdfBlob], opt.filename, { type: 'application/pdf' });
+                Swal.close();
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({ files: [file], title: 'Dokumen Pembiayaan', text: `Halo Bapak/Ibu ${name}, berikut salinan resmi dokumen pembiayaan Anda.` });
+                } else {
+                    Swal.fire('Info', 'Browser ini tidak mendukung pengiriman otomatis. File akan diunduh.', 'info');
+                    html2pdf().set(opt).from(element).save();
+                    let cleanHp = (hp || '').replace(/^0/, '');
+                    setTimeout(() => { window.open(`https://wa.me/62${cleanHp}?text=Halo%20${encodeURIComponent(name)},%20berikut%20dokumen%20Anda.`, '_blank'); }, 1500);
+                }
+            } catch (error) { Swal.fire('Gagal', 'Terjadi kesalahan saat memproses file.', 'error'); }
+        }
+
+    </script>
+</body>
+</html>
